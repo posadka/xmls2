@@ -404,6 +404,8 @@ class streamer:
                 u = self.cx720p(url)
             elif any(x in url for x in ['sportsguru.st', 'footybite.info.pl']):
                 u = self.footybite(url)
+            elif 'kingdome' in url:
+                u = self.kingdome(url)
             else:
                 log(f'resolve: no handler matched for {url}', xbmc.LOGWARNING)
                 return None
@@ -2283,6 +2285,47 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('sportsupa', url, e)
+            return None
+
+    @_guard
+    def kingdome(self, url):
+        try:
+            page_url, _, frag = url.partition('#')
+            want    = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            w_cat   = [x.strip().lower() for x in want.get('category', '').split('|') if x.strip()]
+            base    = _base_url(page_url)
+            data    = requests.get(urljoin(base + '/', 'api/matches'), headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
+            results = []
+            for cat in data if isinstance(data, list) else []:
+                if not isinstance(cat, dict):
+                    continue
+                cat_name = (cat.get('category') or '').strip()
+                if w_cat and cat_name.lower() not in w_cat:
+                    continue
+                for match in cat.get('matches') or []:
+                    if not isinstance(match, dict) or not match.get('url'):
+                        continue
+                    title = html.unescape(match.get('match') or '').strip()
+                    if not title:
+                        continue
+                    link = match['url'].strip()
+                    kick = (match.get('kick') or '').strip()
+                    if kick:
+                        try:
+                            try:
+                                dt = datetime.strptime(kick, '%Y-%m-%dT%H:%MZ')
+                            except ValueError:
+                                dt = datetime.strptime(kick, '%Y-%m-%dT%H:%M:%SZ')
+                            when  = _to_local(dt.replace(tzinfo=timezone.utc)).strftime('%m/%d %I:%M %p').lstrip('0')
+                            label = self._label(when, title)
+                        except Exception:
+                            label = self._label('', title)
+                    else:
+                        label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                    results.append((link, label))
+            return results or None
+        except Exception as e:
+            _log_error('kingdome', url, e)
             return None
 
     @_guard

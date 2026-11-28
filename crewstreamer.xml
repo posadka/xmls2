@@ -997,6 +997,8 @@ class streamer:
                 u = self.xstream(url)
             elif any(x in url for x in ['sportsguru.st/frame/', 'footybite.info.pl/frame/']) and '://clapper.' not in url:
                 u = self.footybite(url)
+            elif 'kingdome' in url:
+                u = self.kingdome(url)
             elif getattr(self, '_chasing', False):
                 self._unrouted = True
                 u = None
@@ -4433,6 +4435,29 @@ class streamer:
             return self._chase(urljoin(url, frame_url), url)
         except Exception as e:
             _log_error('footybite', url, e)
+            return None
+
+    @_guard
+    def kingdome(self, url):
+        try:
+            ch = (parse_qs(_up(url).query).get('ch') or [''])[0].strip()
+            if not ch:
+                ch = _up(url).path.rstrip('/').split('/')[-1].strip()
+            if not re.fullmatch(r'[A-Za-z0-9_-]+', ch or ''):
+                log(f'kingdome: bad channel id | {url}', xbmc.LOGERROR)
+                return None
+            origin = _base_url(url)
+            v3_url = urljoin(origin + '/', 'new-stream-embed/v3.php?ch=' + quote_plus(ch))
+            page   = requests.get(v3_url, headers={'User-Agent': UA, 'Referer': origin + '/new-stream-embed/'}, timeout=TIMEOUT).text
+            m = re.search(r'(?:var|let|const)\s+API\s*=\s*["\']([^"\']+)["\']', page)
+            if not m:
+                log(f'kingdome: no API host in embed | {v3_url}', xbmc.LOGERROR)
+                return None
+            playlist = m.group(1).rstrip('/') + '/' + quote_plus(ch)
+            headers  = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
+            return _publish_live_manifest(playlist, headers, 'kingdome')
+        except Exception as e:
+            _log_error('kingdome', url, e)
             return None
 
     @_guard
