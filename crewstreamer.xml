@@ -3514,11 +3514,22 @@ class streamer:
                 log(f'sportsonline: no embed iframe | {url}', xbmc.LOGERROR)
                 return None
             embed_origin = _base_url(embed_url)
-            embed_html = requests.get(
+            resp = requests.get(
                 embed_url,
                 headers={'Referer': url, 'User-Agent': UA},
                 timeout=TIMEOUT
-            ).text
+            )
+
+            log(
+                f'sportsonline: HTTP {resp.status_code} | '
+                f'type={resp.headers.get("Content-Type")} | '
+                f'bytes={len(resp.content)}'
+            )
+
+            if resp.status_code != 200:
+                return None
+
+            embed_html = resp.text
             m = re.search(r"window\._econfig='([^']+)'", embed_html)
             if not m:
                 log(f'sportsonline: no _econfig found | {embed_url}', xbmc.LOGERROR)
