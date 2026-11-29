@@ -1053,20 +1053,37 @@ class streamer:
     @_guard
     def crackstreamsst(self, url):
         try:
+            base      = _base_url(url)
             page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
             matches   = re.findall(
-                r'"name":"([^"]+)","url":"(https://crackstreams\.st/event/[^"]+)"',
-                page_data
+                r'<a class="ev (?:ev-match|ev-plain)([^"]*)" href="([^"]+)" title="([^"]+)"[^>]*>(.*?)</a>',
+                page_data, re.S
             )
             seen    = set()
             results = []
-            for name, href in matches:
-                if href in seen:
+            for status_cls, href, title, block in matches:
+                if 'is-post' in status_cls:
                     continue
-                seen.add(href)
-                title = html.unescape(name).strip()
-                if title:
-                    results.append((href, f'[COLOR orange]{title}[/COLOR]'))
+                full = urljoin(base, href)
+                if full in seen:
+                    continue
+                seen.add(full)
+                title = html.unescape(title).strip()
+                if not title:
+                    continue
+                if 'is-live' in status_cls:
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    time_str   = ''
+                    time_match = re.search(r'<time class="ko" datetime="([^"]+)"', block)
+                    if time_match:
+                        try:
+                            dt = datetime.strptime(time_match.group(1), '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+                            time_str = _to_local(dt).strftime('%m/%d %I:%M %p').lstrip('0')
+                        except Exception:
+                            pass
+                    label = self._label(time_str, title)
+                results.append((full, label))
             return results or None
         except Exception as e:
             _log_error('crackstreamsst', url, e)
