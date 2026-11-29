@@ -704,7 +704,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 <item>
-<title>[B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SG)[/COLOR][/B]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SG)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/f1.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/f1_fanart.jpg</fanart>
@@ -765,7 +765,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 <item>
-<title>[B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FB)[/COLOR][/B]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FB)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/f1.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/f1_fanart.jpg</fanart>
