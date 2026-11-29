@@ -4522,8 +4522,11 @@ class streamer:
         results = []
         for href, name in matches:
             name = html.unescape(re.sub(r'<[^>]+>', '', name)).strip()
-            if href and name:
-                results.append((href, name))
+            if not (href and name):
+                continue
+            if 'vptips.' in href and (parse_qs(_up(html.unescape(href)).query).get('type') or [''])[0] == 'no':
+                continue
+            results.append((href, name))
         if not results:
             log('WP playurl: no buttons found', xbmc.LOGWARNING)
             return None
