@@ -1001,22 +1001,28 @@ class streamer:
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             base      = _base_url(url)
-            matches   = re.findall(
-                r'(?s)<a class="btn btn-info btn-block"[^>]+href="([^"]+)"[^>]*>'
-                r'.*?<div class="text-center">([^<]*)</div>'
-                r'.*?<div[^>]+d-none d-md-inline[^>]*>([^<]+)</div>',
-                page_data
-            )
-            results = []
-            for href, time_str, teams in matches:
+            results   = []
+            seen      = set()
+            for attrs, inner in re.findall(r'(?is)<a\b([^>]*)>(.*?)</a>', page_data):
+                hm = re.search(r'href=["\']([^"\']+)["\']', attrs)
+                tm = re.search(r'title=["\']([^"\']+?)\s*Live Stream["\']', attrs, re.I)
+                if not hm or not tm:
+                    continue
+                href = hm.group(1).strip()
+                if not re.search(r'/[^/"\']+-live-stream/?$', href):
+                    continue
                 full_url = urljoin(base, href)
-                time_str = time_str.strip()
-                teams    = html.unescape(teams).strip()
-                try:
-                    dt       = datetime.strptime(time_str, '%Y-%m-%d %H:%M ET')
-                    time_str = dt.strftime('%I:%M %p ET').lstrip('0')
-                except Exception:
-                    pass
+                if full_url in seen:
+                    continue
+                seen.add(full_url)
+                teams    = html.unescape(tm.group(1)).strip()
+                time_str = ''
+                tsm = re.search(r'(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2})\s*ET', inner)
+                if tsm:
+                    try:
+                        time_str = datetime.strptime(tsm.group(1), '%Y-%m-%d %H:%M').strftime('%I:%M %p ET').lstrip('0')
+                    except Exception:
+                        time_str = tsm.group(1) + ' ET'
                 title = f'[COLOR orange]{teams}[/COLOR] [COLOR dodgerblue]{time_str}[/COLOR]'.strip()
                 results.append((full_url, title))
             return results or None
@@ -2336,31 +2342,47 @@ class streamer:
             w_cat   = [x.strip().lower() for x in want.get('category', '').split('|') if x.strip()]
             base    = _base_url(page_url)
             data    = requests.get(base + '/api/schedule', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
+            if isinstance(data, dict) and data.get('groups') is not None:
+                groups = data.get('groups') or []
+            elif isinstance(data, dict) and data.get('events') is not None:
+                groups = [{'category': '', 'events': data.get('events') or []}]
+            else:
+                groups = []
             results = []
-            for ev in data.get('events') or []:
-                if not isinstance(ev, dict):
+            for grp in groups:
+                if not isinstance(grp, dict):
                     continue
-                if w_cat and (ev.get('category') or '').strip().lower() not in w_cat:
-                    continue
-                title   = html.unescape(ev.get('title') or '').strip()
-                sources = [s for s in (ev.get('sources') or []) if isinstance(s, dict) and s.get('url')]
-                if not title or not sources:
-                    continue
-                if (ev.get('status') or '').strip().lower() == 'live':
-                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
-                else:
-                    try:
-                        dt   = datetime.strptime(ev.get('startsAt') or '', '%Y-%m-%dT%H:%M:%S.%fZ').replace(tzinfo=timezone.utc)
-                        when = _to_local(dt).strftime('%m/%d %I:%M %p').lstrip('0')
-                    except Exception:
-                        when = ''
-                    label = self._label(when, title)
-                for src in sources:
-                    link = src['url'].strip()
-                    if link.startswith('http://'):
-                        link = 'https://' + link[len('http://'):]
-                    name = html.unescape(src.get('name') or '').strip()
-                    results.append((link, f'{label} [COLOR orange]({name})[/COLOR]' if len(sources) > 1 and name else label))
+                g_cat = (grp.get('category') or '').strip().lower()
+                for ev in grp.get('events') or []:
+                    if not isinstance(ev, dict):
+                        continue
+                    cat = (ev.get('category') or g_cat).strip().lower()
+                    if w_cat and cat not in w_cat:
+                        continue
+                    title   = html.unescape(ev.get('title') or '').strip()
+                    if not title:
+                        continue
+                    sources = [s for s in (ev.get('sources') or []) if isinstance(s, dict) and s.get('url')]
+                    if not sources:
+                        embed = (ev.get('embedBase') or '').strip()
+                        if not embed:
+                            continue
+                        sources = [{'url': embed, 'name': ''}]
+                    if (ev.get('status') or '').strip().lower() == 'live':
+                        label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                    else:
+                        try:
+                            dt   = datetime.strptime(ev.get('startsAt') or '', '%Y-%m-%dT%H:%M:%S.%fZ').replace(tzinfo=timezone.utc)
+                            when = _to_local(dt).strftime('%m/%d %I:%M %p').lstrip('0')
+                        except Exception:
+                            when = ''
+                        label = self._label(when, title)
+                    for src in sources:
+                        link = src['url'].strip()
+                        if link.startswith('http://'):
+                            link = 'https://' + link[len('http://'):]
+                        name = html.unescape(src.get('name') or '').strip()
+                        results.append((link, f'{label} [COLOR orange]({name})[/COLOR]' if len(sources) > 1 and name else label))
             return results or None
         except Exception as e:
             _log_error('footybite', url, e)

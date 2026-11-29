@@ -2878,7 +2878,25 @@ class streamer:
 
             stream_url = ((study.get('source') or {}).get('hls') or '').strip()
             if not stream_url:
-                log(f'embedsports: no hls in STUDY_CONFIG | https://{edm}/vimpl/{gc}', xbmc.LOGERROR)
+                def _find_hls(obj):
+                    if isinstance(obj, dict):
+                        for key in ('hls', 'file', 'src', 'url'):
+                            v = obj.get(key)
+                            if isinstance(v, str) and '.m3u8' in v:
+                                return v.strip()
+                        for v in obj.values():
+                            r = _find_hls(v)
+                            if r:
+                                return r
+                    elif isinstance(obj, list):
+                        for v in obj:
+                            r = _find_hls(v)
+                            if r:
+                                return r
+                    return None
+                stream_url = (_find_hls(study) or '').strip()
+            if not stream_url:
+                log(f'embedsports: no hls in STUDY_CONFIG | https://{edm}/vimpl/{gc} | {vr.text[bi:ei][:400]!r}', xbmc.LOGERROR)
                 return None
 
             headers2 = {'User-Agent': chrome_ua, 'Referer': 'https://sportsframe.me/', 'Origin': 'https://sportsframe.me'}
