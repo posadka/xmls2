@@ -341,6 +341,11 @@ def _snapshot_to_playlist(text):
     return '\n'.join(lines) + '\n'
 
 
+# Sources whose real media segments are legitimately long base64url tokens
+# served under the same host as the manifest (directly fetchable, not sealed).
+# These must bypass the opaque-token rejection in _manifest_problem.
+_OPAQUE_OK_SOURCES = {'embedder'}
+
 def _manifest_problem(manifest_text):
     """Validate ordinary HLS without logging sensitive playlist URLs or tokens.
 
@@ -570,7 +575,8 @@ def _fetch_and_rewrite(manifest_id, recipe_path, attempts=3):
             return None
         text = _unseal_playlist(text, manifest_id, recipe)
         problem = _manifest_problem(text)
-        if problem:
+        if problem and not (problem.startswith('all segment entries look like opaque')
+                            and manifest_id.split('_', 1)[0] in _OPAQUE_OK_SOURCES):
             log(f'live manifest rejected | {_safe_source(recipe["url"])} | {problem}', xbmc.LOGERROR)
             return None
         rewritten = _rewrite_manifest(text, resp.url, get_port(), manifest_id)
