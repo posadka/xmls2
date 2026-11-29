@@ -328,6 +328,8 @@ class streamer:
                 u = self.sportsupa(url)
             elif any(x in url for x in ['mutstreams', '://mut.st']):
                 u = self.mutstreams(url)
+            elif 'iohit' in url:
+                u = self.iohit(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
             elif 'volokit' in url:
@@ -2174,6 +2176,45 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('mutstreams', url, e)
+            return None
+
+    @_guard
+    def iohit(self, url):
+        try:
+            page_url, _, frag = url.partition('#')
+            want    = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            w_cat   = [x.strip().lower() for x in want.get('category', '').split('|') if x.strip() and x.strip().lower() != 'all']
+            base    = _base_url(page_url)
+            page    = requests.get(base + '/', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            results = []
+            seen    = set()
+            for href, inner in re.findall(r'<li><a href="(/[^"#]+/)"[^>]*>(.*?)</a></li>', page, re.S):
+                tm = re.search(r'<span class="w-txt">(.*?)</span>', inner, re.S)
+                if not tm:
+                    continue
+                txt    = tm.group(1)
+                sm     = re.search(r'<small>(.*?)</small>', txt, re.S)
+                league = html.unescape(re.sub(r'<[^>]+>', '', sm.group(1))).split(chr(183))[0].strip() if sm else ''
+                title  = re.sub(r'<small>.*?</small>', '', txt, flags=re.S)
+                title  = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', title))).strip()
+                if not title:
+                    continue
+                if w_cat and league.lower() not in w_cat:
+                    continue
+                full = urljoin(base, href)
+                if full in seen:
+                    continue
+                seen.add(full)
+                wm   = re.search(r'<span class="w-when[^"]*">(.*?)</span>', inner, re.S)
+                when = html.unescape(re.sub(r'<[^>]+>', '', wm.group(1))).strip() if wm else ''
+                if when.upper() == 'LIVE':
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    label = self._label(when, title)
+                results.append((full, label))
+            return results or None
+        except Exception as e:
+            _log_error('iohit', url, e)
             return None
 
     @_guard
