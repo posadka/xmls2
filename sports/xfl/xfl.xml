@@ -7,55 +7,55 @@
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </item>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (6S)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (6S)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=160</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (AS)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (AS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=132</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (CS)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (CS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=124</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (QA)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (QA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=148</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (SE)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (SE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=120</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=76</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (YSS)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL LIVE[/COLOR] [COLOR orchid] (YSS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>plugin://script.crew.sports/?mode=96</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <plugin>
-<title>[COLOR orchid]¤[/COLOR] [COLOR white]XFL TRENDING SPORTS LIVE[/COLOR] [COLOR orchid] (YSS)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]XFL TRENDING SPORTS LIVE[/COLOR] [COLOR orchid] (YSS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>plugin://script.crew.sports/?mode=94</link>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
 <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>
 </plugin>
 <item>
-    <title>[COLOR orchid]¤[/COLOR] [COLOR white]LIVE CHANNELS[/COLOR] [COLOR orchid] (YSS) [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]LIVE CHANNELS[/COLOR] [COLOR orchid] (YSS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/iptv.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/media/thecrew/fanart.png</fanart>
@@ -92,7 +92,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 <plugin>
-<title>[COLOR orchid]¤[/COLOR] [COLOR white]LIVE TV CHANNELS[/COLOR] [COLOR orchid] (WS)[/COLOR] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]LIVE TV CHANNELS[/COLOR] [COLOR orchid] (WS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>plugin://script.crew.sports/?mode=214</link>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/xfl.png</thumbnail>
 <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/xfl_fanart.jpg</fanart>

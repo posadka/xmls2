@@ -332,7 +332,7 @@ def GetLSProData(page_data, Cookie_Jar, m, url=''):
         return
     base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/wp.xml')
     base = re.findall('"([^"]*)', base_url)[0].rstrip('/')
-    return client.schedule(base + '/categorys/trending/')
+    return client.schedule(base + '/categorys/pay-per-view/')
 ]]></expres>
 <page></page>
 </regex>

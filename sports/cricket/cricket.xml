@@ -3,7 +3,7 @@
 <layoutype>fuckOFF</layoutype>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (NB)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (NB)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -69,7 +69,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (HIS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (HIS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -107,7 +107,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
 	<thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
 	<fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -144,7 +144,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -209,7 +209,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (SUPA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (SUPA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -271,7 +271,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (MUT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (MUT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -333,7 +333,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
@@ -395,7 +395,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET STREAMS[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]CRICKET LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/cricket.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/cricket_fanart.png</fanart>
