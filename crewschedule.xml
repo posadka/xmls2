@@ -2222,11 +2222,14 @@ class streamer:
                 if full in seen:
                     continue
                 seen.add(full)
-                wm   = re.search(r'<span class="w-when[^"]*">(.*?)</span>', inner, re.S)
-                when = html.unescape(re.sub(r'<[^>]+>', '', wm.group(1))).strip() if wm else ''
-                if when.upper() == 'LIVE':
+                wm       = re.search(r'<span class="w-when([^"]*)"([^>]*)>(.*?)</span>', inner, re.S)
+                when_cls = wm.group(1) if wm else ''
+                ts_m     = re.search(r'data-ts="(\d+)"', wm.group(2)) if wm else None
+                when_txt = html.unescape(re.sub(r'<[^>]+>', '', wm.group(3))).strip() if wm else ''
+                if when_txt.upper() == 'LIVE' or 'live' in when_cls.lower():
                     label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
                 else:
+                    when = self._fmt_utc_ts(ts_m.group(1)) if ts_m else when_txt
                     label = self._label(when, title)
                 results.append((full, label))
             return results or None
