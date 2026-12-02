@@ -971,7 +971,7 @@ class streamer:
                 u = self.ovostream_net(url)
             elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
                 u = self.givemereddit(url)
-            elif 'xyzstreams.st/nfl-' in url or 'xyzstreams.st/247.html' in url:
+            elif any(x in url for x in ['xyzstreams.st/nfl-', 'xyzstreams.st/247.html', 'xyzstreams.space/nfl-', 'xyzstreams.space/247.html']):
                 u = self.xyzstreams_nfl(url)
             elif any(x in url for x in ['xyzstreams', 'dlhd.net', 'guide.alexyoung65656.workers.dev']):
                 u = self.xyzstreams(url)

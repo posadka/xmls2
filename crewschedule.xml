@@ -358,7 +358,7 @@ class streamer:
                 u = self.timstreams(url)
             elif any(x in url for x in ['streamify', 'streamsify']):
                 u = self.streamsify(url)
-            elif any(x in url for x in ['streame.center', 'streams.center', 'streamecenter', 'streamcenter']):
+            elif any(x in url for x in ['streame.center', 'streams.center', 'streamecenter', 'streamcenter', 'streamec.st']):
                 u = self.streamcenter(url)
             elif any(x in url for x in ['istreameast.app', 'thestreameast.top', 'streameast.cool']):
                 u = self.streameast(url)
@@ -390,7 +390,7 @@ class streamer:
                 u = self.slapstreams(url)
             elif 'dudestream' in url:
                 u = self.dudestream(url)
-            elif 'xyzstreams.st/nfl' in url:
+            elif any(x in url for x in ['xyzstreams.st/nfl', 'xyzstreams.space/nfl']):
                 u = self.xyzstreams_nfl(url)
             elif any(x in url for x in ['xyzstreams', 'guide.alexyoung65656.workers.dev']):
                 u = self.xyzstreams(url)
@@ -1555,6 +1555,14 @@ class streamer:
                 if not re.search(r'<a class="next page-numbers"', page_data):
                     break
                 page += 1
+            if not results:
+                seen = set()
+                for href, title, when in re.findall(r'<a class="rmla-match" href="([^"]+)">([^<]+)</a>\s*(?:<span class="rmla-time">([^<]*)</span>)?', first_page):
+                    href = urljoin(base + '/', html.unescape(href).strip())
+                    if href in seen:
+                        continue
+                    seen.add(href)
+                    results.append((href, self._label(html.unescape(when or '').strip(), html.unescape(title).strip().title())))
             if not results:
                 feed_m = re.search(r'<link[^>]+type="application/rss\+xml"[^>]+href="([^"]+)"', first_page)
                 if feed_m:
