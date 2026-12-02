@@ -971,7 +971,7 @@ class streamer:
                 u = self.ovostream_net(url)
             elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
                 u = self.givemereddit(url)
-            elif any(x in url for x in ['xyzstreams.st/nfl-', 'xyzstreams.st/247.html', 'xyzstreams.space/nfl-', 'xyzstreams.space/247.html']):
+            elif 'xyzstreams.st/nfl-' in url or 'xyzstreams.st/247.html' in url:
                 u = self.xyzstreams_nfl(url)
             elif any(x in url for x in ['xyzstreams', 'dlhd.net', 'guide.alexyoung65656.workers.dev']):
                 u = self.xyzstreams(url)
@@ -4289,22 +4289,23 @@ class streamer:
             data,
             re.I | re.S
         )
-        tags = {'ok': 'OK.ru', 'dm': 'Dailymotion', 'no': 'Live'}
+        tags = {'ok': 'OK.ru', 'dm': 'Dailymotion', 'no': 'Live', 'pvp': 'Server', 'go': 'Gofile'}
         results = []
         for href, name in matches:
             name = html.unescape(re.sub(r'<[^>]+>', '', name)).strip()
             href = html.unescape(href).strip()
             if not (href and name):
                 continue
-            if 'vptips.' in href:
+            if 'vptips.' in href and 'player.php' in href:
                 q = parse_qs(_up(href).query)
                 kind = (q.get('type') or [''])[0]
                 vid = (q.get('id') or [''])[0]
-                if kind not in tags or not vid:
+                ids = (q.get('ids') or [''])[0]
+                if not kind or not (vid or ids):
                     continue
-                if kind == 'no' and (not vid.startswith('http') or 'dailywrestling.' in vid):
+                if kind == 'no' and not vid.startswith('http'):
                     continue
-                results.append((href, f'{name} [{tags[kind]}]'))
+                results.append((href, f'{name} [{tags.get(kind, kind.upper())}]'))
         if not results:
             log('WP playurl: no playable buttons found', xbmc.LOGWARNING)
             xbmcgui.Dialog().notification('The Crew', 'No playable streams on this page', xbmcgui.NOTIFICATION_INFO, 3000)
@@ -4326,7 +4327,8 @@ class streamer:
             q = parse_qs(_up(href).query)
             kind = (q.get('type') or [''])[0]
             vid = (q.get('id') or [''])[0]
-            if not vid:
+            ids = (q.get('ids') or [''])[0]
+            if not (vid or ids):
                 return None
             if kind == 'ok':
                 embed = 'https://ok.ru/videoembed/' + vid
@@ -4352,8 +4354,14 @@ class streamer:
                 return _publish_direct_hls(stream, {'User-Agent': UA, 'Referer': 'https://geo.dailymotion.com/', 'Origin': 'https://geo.dailymotion.com'})
             if kind == 'no' and vid.startswith('http'):
                 return self._chase(vid, page_url)
-            log(f'WP vptips: unknown type {kind} | {href}', xbmc.LOGWARNING)
-            return None
+            if kind == 'go' and ids:
+                try:
+                    target = base64.b64decode(ids + '=' * (-len(ids) % 4)).decode('utf-8', 'ignore').strip()
+                except Exception:
+                    target = ''
+                if target.startswith('http'):
+                    return self._chase(target, page_url)
+            return self._chase(href, page_url)
         except Exception as e:
             _log_error('WP vptips', href, e)
             return None
