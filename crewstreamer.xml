@@ -891,6 +891,8 @@ class streamer:
                 u = self.embedder(url)
             elif any(x in url for x in ['iohit', 'imbeds.ch']):
                 u = self.iohit(url)
+            elif 'fawanews' in url:
+                u = self.fawanews(url)
             elif 'epicmartial' in url:
                 u = self.epicmartial(url)
             elif 'castweb' in url:
@@ -4529,6 +4531,28 @@ class streamer:
             return _publish_live_manifest(stream_url, headers, 'iohit')
         except Exception as e:
             _log_error('iohit', url, e)
+            return None
+
+    @_guard
+    def fawanews(self, url):
+        try:
+            base = _base_url(url)
+            page = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            d1 = re.search(r'var\s+d1\s*=\s*"([^"]*)"', page)
+            d2 = re.search(r'var\s+d2\s*=\s*"([^"]*)"', page)
+            d3 = re.search(r'var\s+d3\s*=\s*"([^"]*)"', page)
+            if d1 and d2 and d3:
+                stream = d1.group(1) + d2.group(1) + d3.group(1)
+            else:
+                mm = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', page)
+                stream = mm.group(1) if mm else ''
+            if not stream.startswith('http'):
+                log(f'fawanews: no stream url | {url[:200]}', xbmc.LOGERROR)
+                return None
+            headers = {'User-Agent': UA, 'Referer': base + '/', 'Origin': base}
+            return _publish_live_manifest(stream, headers, 'fawanews')
+        except Exception as e:
+            _log_error('fawanews', url, e)
             return None
 
     @_guard

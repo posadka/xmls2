@@ -330,6 +330,8 @@ class streamer:
                 u = self.mutstreams(url)
             elif 'iohit' in url:
                 u = self.iohit(url)
+            elif 'fawanews' in url:
+                u = self.fawanews(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
             elif 'volokit' in url:
@@ -2243,6 +2245,50 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('iohit', url, e)
+            return None
+
+    @_guard
+    def fawanews(self, url):
+        try:
+            page_url, _, frag = url.partition('#')
+            want  = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            w_cat = [x.strip().lower() for x in want.get('category', '').split('|') if x.strip() and x.strip().lower() != 'all']
+            base  = _base_url(page_url)
+            page  = requests.get(base + '/index.html', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            p1    = timezone(timedelta(hours=1))
+            today = datetime.now(timezone.utc).astimezone(p1).date()
+            results = []
+            seen    = set()
+            cards = re.findall(
+                r'href="([^"#]+\.html)"[^>]*>\s*<div class="user-item__name">(.*?)</div>.*?<div class="user-item__playing">(.*?)</div>',
+                page, re.S
+            )
+            for href, raw_title, raw_meta in cards:
+                title = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_title))).strip()
+                meta  = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_meta))).strip()
+                if not title:
+                    continue
+                sm    = re.match(r'^(.*?)\s+(\d{1,2}:\d{2})\s*$', meta)
+                sport = (sm.group(1) if sm else meta).strip()
+                if w_cat and not any(c in sport.lower() for c in w_cat):
+                    continue
+                full = urljoin(base + '/', html.unescape(href).replace(' ', '%20'))
+                if full in seen:
+                    continue
+                seen.add(full)
+                when = ''
+                if sm:
+                    try:
+                        hh, mn = sm.group(2).split(':')
+                        dtv  = datetime(today.year, today.month, today.day, int(hh), int(mn), tzinfo=p1)
+                        when = self._fmt_utc_ts(int(dtv.timestamp()))
+                    except Exception:
+                        when = sm.group(2)
+                label = self._label(when, f'{title}  [{sport}]' if sport else title)
+                results.append((full, label))
+            return results or None
+        except Exception as e:
+            _log_error('fawanews', url, e)
             return None
 
     @_guard
