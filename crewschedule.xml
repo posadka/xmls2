@@ -332,6 +332,8 @@ class streamer:
                 u = self.iohit(url)
             elif 'fawanews' in url:
                 u = self.fawanews(url)
+            elif 'releasesky' in url:
+                u = self.releasesky(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
             elif 'volokit' in url:
@@ -2289,6 +2291,57 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('fawanews', url, e)
+            return None
+
+    @_guard
+    def releasesky(self, url):
+        try:
+            page_url = url.split('#', 1)[0]
+            base = _base_url(page_url)
+            page = requests.get(page_url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            now_utc = datetime.now(timezone.utc)
+            yr = now_utc.year
+            def _lastsun(mth):
+                dd = datetime(yr, mth, 31)
+                while dd.weekday() != 6:
+                    dd = dd - timedelta(days=1)
+                return dd
+            naive = now_utc.replace(tzinfo=None)
+            p_uk = timezone(timedelta(hours=1)) if _lastsun(3) <= naive < _lastsun(10) else timezone.utc
+            today = now_utc.astimezone(p_uk).date()
+            results = []
+            seen = set()
+            pat = re.compile(r'<p>([^<]*(?:<(?!/?p\b)[^<]*)*)</p>\s*<p>((?:[^<]*<a[^>]+tenorsky[^>]+>[^<]*</a>)+[^<]*)</p>', re.S)
+            for mt in pat.finditer(page):
+                raw_title, raw_views = mt.group(1), mt.group(2)
+                title = re.sub(r'<[^>]+>', ' ', raw_title)
+                title = html.unescape(re.sub(r'\*+', '', title))
+                title = re.sub(r'\s+', ' ', title).strip()
+                if not title:
+                    continue
+                views = re.findall(r'href="(https?://[^"]*tenorsky[^"]+)"', raw_views)
+                if not views:
+                    continue
+                full = page_url + '#v=' + '|'.join(views)
+                if full in seen:
+                    continue
+                seen.add(full)
+                when = ''
+                tm = re.match(r'^(\d{1,2}:\d{2})\s*\W\s*(.+)$', title)
+                if tm:
+                    label_title = tm.group(2).strip()
+                    try:
+                        hh, mn = tm.group(1).split(':')
+                        dtv = datetime(today.year, today.month, today.day, int(hh), int(mn), tzinfo=p_uk)
+                        when = self._fmt_utc_ts(int(dtv.timestamp()))
+                    except Exception:
+                        when = tm.group(1)
+                else:
+                    label_title = title
+                results.append((full, self._label(when, label_title)))
+            return results or None
+        except Exception as e:
+            _log_error('releasesky', url, e)
             return None
 
     @_guard
