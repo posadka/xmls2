@@ -544,7 +544,7 @@ def _ge_manifest_url(manifest_id, recipe):
         if not m:
             return (cached or {}).get('url') or recipe['url']
         path = _b64url_bytes(m.group(1)).decode('utf-8')
-        url = ge['origin'] + path
+        url = path if path.startswith('http') else ('https:' + path if path.startswith('//') else ge['origin'] + path)
         exp_m = re.search(r'[?&]exp=(\d+)', path)
         renew = (int(exp_m.group(1)) - 15) if exp_m else (now + 45)
     except Exception as e:

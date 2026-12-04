@@ -411,7 +411,8 @@ def _ge_resolve(embed_url):
     m = re.search(r'token:\s*"([^"]+)"', page)
     if not m:
         return None
-    playlist = origin + _b64url_decode(m.group(1))
+    dec = _b64url_decode(m.group(1))
+    playlist = dec if dec.startswith('http') else ('https:' + dec if dec.startswith('//') else origin + dec)
     return _publish_ge_manifest(playlist, frame_url, origin, fheaders, 'gostreameast')
 
 
