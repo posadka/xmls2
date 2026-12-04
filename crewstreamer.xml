@@ -1013,7 +1013,7 @@ class streamer:
                 u = self.rockystream(url)
             elif 'embedhd.pk' in url:
                 u = self.embedhd_pk(url)
-            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'methstreams.gs']):
+            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'methstreams.gs', 'nbafire.net']):
                 u = self.methstreams(url)
             elif any(x in url for x in ['iframe.gs', 'yield.gs', 'yieldz.gs']):
                 u = self.iframe_gs(url)
@@ -4595,16 +4595,26 @@ class streamer:
             d1 = re.search(r'var\s+d1\s*=\s*"([^"]*)"', page)
             d2 = re.search(r'var\s+d2\s*=\s*"([^"]*)"', page)
             d3 = re.search(r'var\s+d3\s*=\s*"([^"]*)"', page)
+            streams = []
             if d1 and d2 and d3:
-                stream = d1.group(1) + d2.group(1) + d3.group(1)
+                streams = [d1.group(1) + d2.group(1) + d3.group(1)]
             else:
-                mm = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', page)
-                stream = mm.group(1) if mm else ''
-            if not stream.startswith('http'):
+                arr = re.search(r'var\s+\w+\s*=\s*\[([^\]]*)\]\s*;?\s*var\s+\w+\s*=\s*"([^"]*)"\s*;?\s*var\s+\w+\s*=\s*"([^"]*)"', page)
+                if arr:
+                    streams = [b + arr.group(2) + arr.group(3) for b in re.findall(r'["\'](https?://[^"\']+)["\']', arr.group(1))]
+                if not streams:
+                    mm = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', page)
+                    streams = [mm.group(1)] if mm else []
+            streams = [s for s in streams if s.startswith('http')]
+            if not streams:
                 log(f'fawanews: no stream url | {url[:200]}', xbmc.LOGERROR)
                 return None
             headers = {'User-Agent': UA, 'Referer': base + '/', 'Origin': base}
-            return _publish_live_manifest(stream, headers, 'fawanews')
+            for stream in streams:
+                res = _publish_live_manifest(stream, headers, 'fawanews')
+                if res:
+                    return res
+            return None
         except Exception as e:
             _log_error('fawanews', url, e)
             return None

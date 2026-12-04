@@ -1677,7 +1677,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
     base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/sportsguru.xml')
     base = re.findall('"([^"]*)', base_url)[0]
-    url = client.schedule(base.rstrip('/') + '/#category=epl|laliga|serie a|portuguese primeira liga|turkish league|dfb-pokal|coppa italia|spanish coppa del ray|spfl premiership|mls')
+    url = client.schedule(base.rstrip('/') + '/#category=epl|laliga|serie a|portuguese primeira liga|turkish league|dfb-pokal|coppa italia|spanish coppa del ray|spfl premiership|mls|bundesliga|bundesliga 2|championship|french-ligue-1|dutch eredivisie|saudi pro league')
     return url
 ]]></expres>
 <page></page>
@@ -1738,7 +1738,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
     base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/footybite.xml')
     base = re.findall('"([^"]*)', base_url)[0]
-    url = client.schedule(base.rstrip('/') + '/#category=epl|laliga|serie a|portuguese primeira liga|turkish league|dfb-pokal|coppa italia|spanish coppa del ray|spfl premiership|mls')
+    url = client.schedule(base.rstrip('/') + '/#category=epl|laliga|serie a|portuguese primeira liga|turkish league|dfb-pokal|coppa italia|spanish coppa del ray|spfl premiership|mls|bundesliga|bundesliga 2|championship|french-ligue-1|dutch eredivisie|saudi pro league')
     return url
 ]]></expres>
 <page></page>

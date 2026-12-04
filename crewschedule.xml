@@ -396,7 +396,7 @@ class streamer:
                 u = self.sportssonline(url)
             elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.is', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
                 u = self.givemereddit(url)
-            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'methstreams.gs']):
+            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'methstreams.gs', 'nbafire.net']):
                 u = self.methstreams(url)
             elif any(x in url for x in ['ovostreams.com', 'ovostream.net', 'ovogoaal', 'ovogoal', 'ovo-gola', 'orbixa.top', 'tiplink', 'ovogoalz', 'ovo-goal']):
                 u = self.ovostreams(url)
@@ -893,14 +893,20 @@ class streamer:
     @_guard
     def methstreams(self, url):
         try:
-            page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            base      = _base_url(url)
+            resp      = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT)
+            page_data = resp.text
+            base      = _base_url(resp.url)
             matches   = re.findall(
                 r'<a class="card" href="([^"]+)"[^>]*>.*?'
                 r'<div class="card-title">([^<]+)</div>.*?'
                 r'<div class="card-subtitle">\s*Start time:\s*([^<]+)</div>',
                 page_data, re.DOTALL
             )
+            if not matches:
+                matches = re.findall(
+                    r'<a href="(/event/[^"]+)"[^>]*>.*?<h3[^>]*>\s*([^<]+?)\s*</h3>\s*<p[^>]*>\s*([^<]+?)\s*</p>',
+                    page_data, re.DOTALL
+                )
             results = [
                 (urljoin(base, href), self._label(time_str.strip(), html.unescape(title).strip()))
                 for href, title, time_str in matches
