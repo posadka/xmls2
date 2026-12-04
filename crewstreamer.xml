@@ -385,6 +385,55 @@ def _with_playlist_token(stream_url, token_url, headers):
         return None
 
 
+def _b64url_decode(s):
+    s = s.replace('-', '+').replace('_', '/')
+    return base64.b64decode(s + '=' * (-len(s) % 4)).decode('utf-8')
+
+
+def _ge_resolve(embed_url):
+    edge = 'a11.kora-plus.mov'
+    q = parse_qs(_up(embed_url).query)
+    if 'streameast.html' in embed_url:
+        sid = (q.get('id') or [''])[0]
+        if not sid:
+            return None
+        frame_url = f'https://{edge}/framestream.php?id={sid}'
+    elif 'streame.html' in embed_url:
+        ch = (q.get('key') or [''])[0]
+        if not ch:
+            return None
+        frame_url = f'https://{edge}/framecenter.php?ch={quote_plus(ch)}'
+    else:
+        return None
+    origin = f'https://{edge}'
+    fheaders = {'User-Agent': UA, 'Referer': embed_url, 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site'}
+    page = requests.get(frame_url, headers=fheaders, timeout=TIMEOUT).text
+    m = re.search(r'token:\s*"([^"]+)"', page)
+    if not m:
+        return None
+    playlist = origin + _b64url_decode(m.group(1))
+    return _publish_ge_manifest(playlist, frame_url, origin, fheaders, 'gostreameast')
+
+
+def _publish_ge_manifest(playlist_url, frame_url, origin, frame_headers, name_prefix):
+    pl_headers = {'User-Agent': UA, 'Referer': origin + '/'}
+    try:
+        probe = requests.get(playlist_url, headers=pl_headers, timeout=TIMEOUT)
+        if probe.status_code == 403:
+            return _publish_direct_hls(playlist_url, pl_headers)
+    except Exception:
+        pass
+    ge = {'frame_url': frame_url, 'origin': origin, 'headers': frame_headers}
+    try:
+        local_url = _proxy().register_live_manifest(playlist_url, pl_headers, name_prefix, ge=ge)
+    except TypeError:
+        local_url = _proxy().register_live_manifest(playlist_url, pl_headers, name_prefix)
+    if not local_url:
+        log(f'{name_prefix}: segment proxy service not running', xbmc.LOGERROR)
+        return None
+    return f'{local_url}|User-Agent={UA}'
+
+
 def _publish_live_manifest(upstream_url, headers, name_prefix, session=None, token_url=None):
     """For genuine live streams: the proxy re-fetches upstream_url fresh on every
     manifest request instead of caching one snapshot, since a live media playlist
@@ -895,6 +944,8 @@ class streamer:
                 u = self.fawanews(url)
             elif 'releasesky' in url:
                 u = self.releasesky(url)
+            elif 'golygoals' in url:
+                u = self.gostreameast(url)
             elif 'epicmartial' in url:
                 u = self.epicmartial(url)
             elif 'castweb' in url:
@@ -4582,6 +4633,27 @@ class streamer:
             return None
         except Exception as e:
             _log_error('releasesky', url, e)
+            return None
+
+    @_guard
+    def gostreameast(self, url):
+        try:
+            embeds = []
+            if '#ge=' in url:
+                embeds = [e for e in url.split('#ge=', 1)[1].split('|') if e.startswith('http')]
+            if not embeds:
+                embeds = [url.split('#', 1)[0]]
+            for embed in embeds:
+                try:
+                    res = _ge_resolve(embed)
+                    if res:
+                        return res
+                except Exception:
+                    continue
+            log(f'gostreameast: no stream | {url[:200]}', xbmc.LOGERROR)
+            return None
+        except Exception as e:
+            _log_error('gostreameast', url, e)
             return None
 
     @_guard

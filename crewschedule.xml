@@ -3,6 +3,19 @@
 import re
 import json
 import base64
+
+def _ge_decrypt(blob):
+    blob = blob.strip()
+    if not blob.startswith('k1'):
+        return json.loads(blob)
+    mixed = 'MiljRIn9PX1o63wGBYTtFsKmEkSur-pC_U02cvzAdy5e8ZqLDgJ4OhVN7QbHxfWa'
+    plain = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+    gkey  = 'vqW3n/yB1R+GwSPc4kJs2dCkV7kRmXaNy3lQ/3XkHJI='
+    sub = ''.join(plain[mixed.index(c)] for c in reversed(blob[2:])).replace('-', '+').replace('_', '/')
+    raw = base64.b64decode(sub + '=' * (-len(sub) % 4))
+    from Crypto.Cipher import AES
+    pt = AES.new(base64.b64decode(gkey), AES.MODE_GCM, nonce=raw[:12]).decrypt_and_verify(raw[12:-16], raw[-16:])
+    return json.loads(pt.decode('utf-8'))
 import time
 import random
 import math
@@ -334,6 +347,8 @@ class streamer:
                 u = self.fawanews(url)
             elif 'releasesky' in url:
                 u = self.releasesky(url)
+            elif 'strm-api' in url:
+                u = self.gostreameast(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
             elif 'volokit' in url:
@@ -2342,6 +2357,50 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('releasesky', url, e)
+            return None
+
+    @_guard
+    def gostreameast(self, url):
+        try:
+            page_url, _, frag = url.partition('#')
+            want  = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            w_cat = [x.strip().lower() for x in want.get('category', '').split('|') if x.strip() and x.strip().lower() != 'all']
+            blob  = requests.get(page_url, headers={'User-Agent': UA, 'Referer': 'https://golygoals.com/'}, timeout=TIMEOUT).text
+            data  = _ge_decrypt(blob)
+            results = []
+            seen    = set()
+            for mt in (data.get('matches') or []):
+                sport = str(mt.get('sport') or '').lower()
+                sname = str(mt.get('sport_name') or '').lower()
+                if w_cat and not any(c in sport or c in sname for c in w_cat):
+                    continue
+                title = html.unescape(str(mt.get('title') or '')).strip()
+                if not title:
+                    continue
+                embeds = [s.get('embed_url') for s in (mt.get('streams') or []) if s.get('embed_url')]
+                if not embeds:
+                    continue
+                mid = str(mt.get('id'))
+                if mid in seen:
+                    continue
+                seen.add(mid)
+                if mt.get('live'):
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    when = ''
+                    starts = mt.get('starts_at')
+                    if starts:
+                        try:
+                            dtv  = datetime.strptime(starts, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+                            when = self._fmt_utc_ts(int(dtv.timestamp()))
+                        except Exception:
+                            when = ''
+                    label = self._label(when, title)
+                full = embeds[0] + '#ge=' + '|'.join(embeds)
+                results.append((full, label))
+            return results or None
+        except Exception as e:
+            _log_error('gostreameast', url, e)
             return None
 
     @_guard

@@ -531,8 +531,34 @@ def _unseal_playlist(text, manifest_id, recipe):
     return '\n'.join(out) + '\n'
 
 
+def _ge_manifest_url(manifest_id, recipe):
+    ge = recipe['ge']
+    now = time.time()
+    with _manifest_cache_lock:
+        cached = _manifest_tokens.get(manifest_id)
+    if cached and now < cached.get('renew', 0):
+        return cached.get('url') or recipe['url']
+    try:
+        page = requests.get(ge['frame_url'], headers=ge.get('headers') or {}, timeout=TIMEOUT).text
+        m = re.search(r'token:\s*"([^"]+)"', page)
+        if not m:
+            return (cached or {}).get('url') or recipe['url']
+        path = _b64url_bytes(m.group(1)).decode('utf-8')
+        url = ge['origin'] + path
+        exp_m = re.search(r'[?&]exp=(\d+)', path)
+        renew = (int(exp_m.group(1)) - 15) if exp_m else (now + 45)
+    except Exception as e:
+        log(f'gostreameast token refresh failed: {e}', xbmc.LOGERROR)
+        return (cached or {}).get('url') or recipe['url']
+    with _manifest_cache_lock:
+        _manifest_tokens[manifest_id] = {'url': url, 'renew': renew}
+    return url
+
+
 def _manifest_url(manifest_id, recipe):
     url = recipe['url']
+    if recipe.get('ge'):
+        return _ge_manifest_url(manifest_id, recipe)
     if not recipe.get('token_url'):
         return url
     token = _playlist_token(manifest_id, recipe)
@@ -1220,7 +1246,7 @@ def get_manifest_dir():
     return val or None
 
 
-def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, token_url=None):
+def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, token_url=None, ge=None):
     """Register an upstream media-playlist URL for LIVE re-fetching on every
     /manifest/<id>.m3u8 request, instead of caching one static snapshot.
     Use this for real live streams where the upstream playlist keeps sliding
@@ -1236,6 +1262,8 @@ def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, tok
         recipe['cookies'] = cookies
     if token_url:
         recipe['token_url'] = token_url
+    if ge:
+        recipe['ge'] = ge
     with open(os.path.join(manifest_dir, f'{manifest_id}.json'), 'w', encoding='utf-8') as f:
         json.dump(recipe, f)
     return f'http://127.0.0.1:{port}/manifest/{manifest_id}.m3u8'
