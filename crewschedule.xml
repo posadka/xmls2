@@ -13,7 +13,6 @@ def _ge_decrypt(blob):
     gkey  = 'vqW3n/yB1R+GwSPc4kJs2dCkV7kRmXaNy3lQ/3XkHJI='
     sub = ''.join(plain[mixed.index(c)] for c in reversed(blob[2:])).replace('-', '+').replace('_', '/')
     raw = base64.b64decode(sub + '=' * (-len(sub) % 4))
-    from Crypto.Cipher import AES
     pt = AES.new(base64.b64decode(gkey), AES.MODE_GCM, nonce=raw[:12]).decrypt_and_verify(raw[12:-16], raw[-16:])
     return json.loads(pt.decode('utf-8'))
 import time
