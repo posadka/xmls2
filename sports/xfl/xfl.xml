@@ -71,10 +71,10 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     import re
     e = page_data.split('scope.tv=', 1)[-1]
     r = re.findall('chan:\'(.+?)\',url:\'(.+?)\'', e)
-    sort = [(i[0],'http://yoursports.stream/live?v='+i[1]) for i in r]
+    sort = [(i[0],'https://watchsports.su/live?v='+i[1]) for i in r]
     return sort
 ]]></expres>
-<page>http://yoursports.stream/games.js?x=1578846031</page>
+<page>https://watchsports.su/games.js?x=1578846031</page>
 </regex>
 <regex>
   <name>makelist2</name>
