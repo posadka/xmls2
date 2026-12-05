@@ -1752,7 +1752,8 @@ class streamer:
     @_guard
     def playoff(self, url):
         try:
-            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            url = re.sub(r'^https://', 'http://', url)
+            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT, verify=False).text
             m = re.search(r'<iframe[^>]+class="embed-responsive-item"[^>]+src=[\'"]([^\'"]+)[\'"]', page_data)
             if not m:
                 log(f'playoff: no iframe found | {url}', xbmc.LOGERROR)
