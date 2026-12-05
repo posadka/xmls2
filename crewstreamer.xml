@@ -435,6 +435,40 @@ def _publish_ge_manifest(playlist_url, frame_url, origin, frame_headers, name_pr
     return f'{local_url}|User-Agent={UA}'
 
 
+def _rot13(s):
+    out = []
+    for ch in s:
+        o = ord(ch)
+        if 65 <= o <= 90:
+            out.append(chr((o - 65 + 13) % 26 + 65))
+        elif 97 <= o <= 122:
+            out.append(chr((o - 97 + 13) % 26 + 97))
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+
+def _voe_hls(page):
+    m = re.search(r'<script[^>]+type="application/json"[^>]*>(.*?)</script>', page, re.S)
+    if not m:
+        return ''
+    try:
+        raw = json.loads(m.group(1).strip())
+        raw = raw[0] if isinstance(raw, list) else raw
+    except Exception:
+        return ''
+    s = _rot13(raw)
+    for j in ('@$', '^^', '~@', '%?', '*~', '!!', '#&'):
+        s = s.replace(j, '')
+    try:
+        step = base64.b64decode(s)
+        step = bytes((b - 3) % 256 for b in step).decode('ascii', 'ignore')[::-1]
+        obj = json.loads(base64.b64decode(step).decode('utf-8', 'ignore'))
+    except Exception:
+        return ''
+    return (obj.get('source') or obj.get('file') or '').strip()
+
+
 def _ck_hex(v):
     v = (v or '').strip()
     if re.fullmatch(r'[0-9a-fA-F]{32}', v):
@@ -4369,7 +4403,7 @@ class streamer:
             data,
             re.I | re.S
         )
-        tags = {'ok': 'OK.ru', 'dm': 'Dailymotion', 'no': 'Live', 'pvp': 'Server', 'go': 'Gofile'}
+        tags = {'ok': 'OK.ru', 'dm': 'Dailymotion', 'no': 'Live', 'pvp': 'Server', 'go': 'Gofile', 'voe': 'VOE'}
         results = []
         for href, name in matches:
             name = html.unescape(re.sub(r'<[^>]+>', '', name)).strip()
@@ -4432,6 +4466,14 @@ class streamer:
                     log(f'WP vptips: dailymotion no stream | {vid}', xbmc.LOGWARNING)
                     return None
                 return _publish_direct_hls(stream, {'User-Agent': UA, 'Referer': 'https://geo.dailymotion.com/', 'Origin': 'https://geo.dailymotion.com'})
+            if kind == 'voe':
+                r = requests.get('https://voe.sx/e/' + vid, headers={'User-Agent': UA}, timeout=TIMEOUT)
+                stream = _voe_hls(r.text)
+                if not stream:
+                    log(f'WP vptips: voe no stream | {vid}', xbmc.LOGWARNING)
+                    return None
+                host = _base_url(r.url)
+                return _publish_direct_hls(stream, {'User-Agent': UA, 'Referer': host + '/', 'Origin': host})
             if kind == 'no' and vid.startswith('http'):
                 return self._chase(vid, page_url)
             if kind == 'go' and ids:
