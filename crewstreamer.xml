@@ -5,6 +5,7 @@ import zlib
 import struct
 import json
 import base64
+import hashlib
 import time
 import random
 import math
@@ -446,6 +447,43 @@ def _rot13(s):
         else:
             out.append(ch)
     return ''.join(out)
+
+
+def _gofile_resolve(code):
+    headers = {'User-Agent': UA, 'Origin': 'https://gofile.io', 'Referer': 'https://gofile.io/'}
+    try:
+        r = requests.post('https://api.gofile.io/accounts', data='{}', headers=headers, timeout=TIMEOUT)
+        token = (r.json().get('data') or {}).get('token') or ''
+    except Exception:
+        token = ''
+    if not token:
+        return ''
+    rtime = int(time.time()) // 14400
+    wtok = '{0}::en-US::{1}::{2}::5d4f7g8sd45fsd'.format(UA, token, rtime)
+    wt = hashlib.sha256(wtok.encode('latin-1')).hexdigest()
+    h2 = dict(headers)
+    h2.update({'Authorization': 'Bearer ' + token, 'x-website-token': wt, 'x-bl': 'en-US'})
+    try:
+        r2 = requests.get('https://api.gofile.io/contents/' + code + '?page=1', headers=h2, timeout=TIMEOUT)
+        kids = ((r2.json().get('data') or {}).get('children')) or {}
+    except Exception:
+        kids = {}
+    best = ''
+    best_sz = -1
+    for k in kids.values():
+        link = (k.get('link') or '').strip()
+        if not link:
+            continue
+        try:
+            sz = int(k.get('size') or 0)
+        except Exception:
+            sz = 0
+        if sz > best_sz:
+            best_sz = sz
+            best = link
+    if not best:
+        return ''
+    return '{0}|User-Agent={1}&Referer=https://gofile.io/&Cookie=accountToken={2}'.format(best, UA, token)
 
 
 def _voe_hls(page):
@@ -4481,6 +4519,13 @@ class streamer:
                     target = base64.b64decode(ids + '=' * (-len(ids) % 4)).decode('utf-8', 'ignore').strip()
                 except Exception:
                     target = ''
+                gm = re.search(r'gofile\.io/(?:d/|\?c=)([0-9a-zA-Z]+)', target)
+                if gm:
+                    stream = _gofile_resolve(gm.group(1))
+                    if stream:
+                        return stream
+                    log(f'WP vptips: gofile no file | {target}', xbmc.LOGWARNING)
+                    return None
                 if target.startswith('http'):
                     return self._chase(target, page_url)
             return self._chase(href, page_url)
