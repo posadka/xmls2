@@ -1013,7 +1013,7 @@ class streamer:
                 u = self.rockystream(url)
             elif 'embedhd.pk' in url:
                 u = self.embedhd_pk(url)
-            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'methstreams.gs', 'nbafire.net']):
+            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'crackstreams.gy', 'methstreams.gs', 'nbafire.net']):
                 u = self.methstreams(url)
             elif any(x in url for x in ['iframe.gs', 'yield.gs', 'yieldz.gs']):
                 u = self.iframe_gs(url)
@@ -4566,14 +4566,22 @@ class streamer:
             if watch.startswith('//'):
                 watch = 'https:' + watch
             watch = urljoin(embed_url, watch)
-            m = re.search(r'/watch/([^/?#"\']+)', watch)
+            m = re.search(r'/watch\d*/([^/?#"\']+)', watch)
             if not m:
                 log(f'iohit: no stream id | {watch}', xbmc.LOGERROR)
                 return None
             sid    = m.group(1)
             origin = _base_url(watch)
+            token_path = '/embed/token.php'
+            try:
+                watch_page = requests.get(watch, headers={'User-Agent': UA, 'Referer': embed_url}, timeout=TIMEOUT).text
+                tu_m = re.search(r'TOKEN_URL\s*=\s*["\']([^"\']+)["\']', watch_page)
+                if tu_m:
+                    token_path = tu_m.group(1).replace('\\/', '/')
+            except Exception:
+                pass
             data   = requests.get(
-                f'{origin}/embed/token.php?stream={quote_plus(sid)}',
+                f'{urljoin(origin + "/", token_path)}?stream={quote_plus(sid)}',
                 headers={'User-Agent': UA, 'Referer': watch, 'Origin': origin},
                 timeout=TIMEOUT
             ).json()
