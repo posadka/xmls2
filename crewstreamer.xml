@@ -2746,7 +2746,8 @@ class streamer:
                     kid = _ck_hex(pair.get('kid', '')) if isinstance(pair, dict) else ''
                     key = _ck_hex(pair.get('k') or pair.get('key') or '') if isinstance(pair, dict) else ''
                     if kid and key:
-                        hdr = f'User-Agent={chrome_ua}&Referer=https://sportsframe.me/&Origin=https://sportsframe.me'
+                        d_origin, d_referer = _origin_referer(url)
+                        hdr = f'User-Agent={chrome_ua}&Referer={d_referer}&Origin={d_origin}'
                         return f'{dash}|{hdr}&crewdrm=clearkey&crewkey={kid}:{key}'
                 log(f'embedsports: no hls in STUDY_CONFIG | https://{edm}/vimpl/{gc} | {vr.text[bi:ei][:400]!r}', xbmc.LOGERROR)
                 return None
