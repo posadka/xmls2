@@ -1622,9 +1622,62 @@ class streamer:
             return None
 
     @_guard
+    def _volokit_cx(self, url, page_data):
+        try:
+            cx = re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data)
+            base_embed = html.unescape(cx.group(1)) if cx else ''
+            servers = re.findall(r'changeStream\((\d+)\)[^>]*>\s*([^<]+?)\s*<', page_data)
+            if not servers and base_embed:
+                mid = re.search(r'/new-stream-embed/(\d+)', base_embed)
+                servers = [(mid.group(1), 'Server1')] if mid else []
+            if not servers:
+                return None
+            if len(servers) == 1:
+                order = servers
+            else:
+                choice = _select('Choose Server', [lbl for _, lbl in servers])
+                if choice == -1:
+                    return None
+                order = [servers[choice]] + servers[:choice] + servers[choice + 1:]
+            ebase = _base_url(base_embed) if base_embed.startswith('http') else 'https://gooz.aapmains.net'
+            for sid, lbl in order:
+                embed_url = ebase + '/new-stream-embed/' + sid
+                try:
+                    ehtml = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+                except Exception:
+                    continue
+                src = ''
+                am = re.search(r"atob\(['\"]([A-Za-z0-9+/=]+)['\"]\)", ehtml)
+                if am:
+                    try:
+                        src = base64.b64decode(am.group(1)).decode('utf-8', 'ignore').strip()
+                    except Exception:
+                        src = ''
+                if not src.startswith('http'):
+                    sm = re.search(r'SOURCE\s*=\s*["\']([^"\']+)["\']', ehtml)
+                    src = html.unescape(sm.group(1)).replace('\\/', '/') if sm else ''
+                if not src.startswith('http'):
+                    continue
+                try:
+                    chk = requests.get(src, headers={'User-Agent': UA}, timeout=TIMEOUT)
+                except Exception:
+                    continue
+                if chk.status_code == 200 and chk.text.lstrip().startswith('#EXTM3U'):
+                    return _publish_live_manifest(src, {'User-Agent': UA}, 'volokit')
+                log(f'volokit cx: server {lbl} invalid ({chk.status_code}) | {embed_url}', xbmc.LOGWARNING)
+            return None
+        except Exception as e:
+            _log_error('volokit_cx', url, e)
+            return None
+
     def volokit(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
+
+            if 'new-stream-embed' in page_data or 'changeStream(' in page_data:
+                res = self._volokit_cx(url, page_data)
+                if res:
+                    return res
 
             links = re.findall(r'<a href="([^"]+)" class="btn btn-(?:primary|secondary)">([^<]+)</a>', page_data)
             if len(links) == 2:
@@ -3878,62 +3931,53 @@ class streamer:
             src_m = re.search(r'\bsrc=["\']([^"\']+)', tag_m.group(0)) if tag_m else None
             if src_m:
                 embed_url  = urljoin(page_resp.url, html.unescape(src_m.group(1)))
-                embed_html = requests.get(
-                    embed_url,
-                    headers={'User-Agent': UA, 'Referer': page_resp.url},
-                    timeout=TIMEOUT
-                ).text
+                embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': page_resp.url}, timeout=TIMEOUT).text
             else:
-                embed_url  = url
+                embed_url  = page_resp.url
                 embed_html = page_resp.text
-            stream_id = _up(embed_url).query
-            id_m      = re.search(r'(?:^|&)streamid=([^&]+)', stream_id)
-            if id_m:
-                stream_id = unquote(id_m.group(1))
+            q = _up(embed_url).query
+            idm = re.search(r'(?:^|&)(?:streamid|stream)=([^&]+)', q)
+            stream_id = (unquote(idm.group(1)) if idm else q.split('&')[0]).strip()
             if not stream_id:
-                log(f'xyzstreams_nfl: no stream id in embed url | {embed_url}', xbmc.LOGERROR)
+                log(f'xyzstreams_nfl: no stream id | {embed_url}', xbmc.LOGERROR)
                 return None
-            servers = re.findall(r"'(\d+)'\s*:\s*`([^`]*\$\{streamId\}[^`]*)`", embed_html)
-            path_m  = re.search(r"const\s+streamPath\s*=\s*`([^`]*)`", embed_html)
-            cat_m   = None
-            if not servers and path_m:
-                servers = [(n, t.replace('${streamPath}', path_m.group(1))) for n, t in re.findall(r"'(\d+)'\s*:\s*`([^`]*\$\{streamPath\}[^`]*)`", embed_html)]
+            tail_m = re.search(r"streamPath\s*=\s*[\'\"]([^\'\"]*)[\'\"]\s*\+\s*streamId\s*\+\s*[\'\"]([^\'\"]*)[\'\"]", embed_html)
+            path = (tail_m.group(1) + stream_id + tail_m.group(2)) if tail_m else ('/' + stream_id + '/mono.ts.m3u8')
+            servers = re.findall(r"[\'\"]?(\d+)[\'\"]?\s*:\s*[\'\"](https?://[^\'\"]+?)[\'\"]\s*\+\s*streamPath", embed_html)
             if not servers:
-                cat_m = re.search(r"var\s+streamPath\s*=\s*'([^']*)'\s*\+\s*streamId\s*\+\s*'([^']*)'", embed_html)
-                if cat_m:
-                    servers = [(n, h + cat_m.group(1) + '${streamId}' + cat_m.group(2)) for n, h in re.findall(r"'(\d+)'\s*:\s*'([^']+)'\s*\+\s*streamPath\b", embed_html)]
+                servers = re.findall(r"[\'\"]?(\d+)[\'\"]?\s*:\s*`(https?://[^`]+?)\$\{stream(?:Id|Path)\}", embed_html)
             if not servers:
-                log(f'xyzstreams_nfl: no server templates in embed | {embed_url}', xbmc.LOGERROR)
+                log(f'xyzstreams_nfl: no servers in embed | {embed_url}', xbmc.LOGERROR)
                 return None
-            urls = [tmpl.replace('${streamId}', stream_id) for _, tmpl in servers]
-            if len(urls) == 1:
-                stream_url = urls[0]
-            else:
-                choice = _select('Choose Server', [f'Server {n}' for n, _ in servers])
-                if choice == -1:
-                    return None
-                stream_url = urls[choice]
+            key_m = re.search(r'SECRET_KEY\s*=\s*["\']([^"\']+)["\']', embed_html)
             origin, referer = _origin_referer(embed_url)
-            key_m = re.search(r'(?:const|var|let)\s+SECRET_KEY\s*=\s*"([^"]+)"', embed_html)
-            if key_m and AES is not None:
+            hdrs = {'User-Agent': UA, 'Referer': referer, 'Origin': origin}
+            for num, host in servers:
+                stream_url = host.rstrip('/') + path
+                if key_m and AES is not None:
+                    try:
+                        import hashlib
+                        data = requests.get(host.rstrip('/') + '/api/token', headers=hdrs, timeout=TIMEOUT).json()
+                        raw  = AES.new(hashlib.sha256(key_m.group(1).encode('utf-8')).digest(), AES.MODE_CBC, bytes.fromhex(data['iv'])).decrypt(bytes.fromhex(data['token']))
+                        raw  = raw[:-raw[-1]] if raw and 1 <= raw[-1] <= 16 else raw
+                        token = re.sub(r'[^\x20-\x7e]', '', raw.decode('utf-8', 'ignore')).strip()
+                        if token:
+                            stream_url += ('&' if '?' in stream_url else '?') + 'token=' + quote_plus(token) + '&server=' + num
+                    except Exception as e:
+                        log(f'xyzstreams_nfl: token fail server {num} | {e}', xbmc.LOGWARNING)
+                        continue
                 try:
-                    import hashlib
-                    data  = requests.get(_base_url(stream_url) + '/api/token', headers={'User-Agent': UA, 'Referer': referer, 'Origin': origin}, timeout=TIMEOUT).json()
-                    raw   = AES.new(hashlib.sha256(key_m.group(1).encode('utf-8')).digest(), AES.MODE_CBC, bytes.fromhex(data['iv'])).decrypt(bytes.fromhex(data['token']))
-                    raw   = raw[:-raw[-1]] if raw and raw[-1] <= 16 else raw
-                    token = re.sub(r'[^\x20-\x7e]', '', raw.decode('utf-8', 'ignore')).strip()
-                    if token:
-                        stream_url += ('&' if '?' in stream_url else '?') + 'token=' + quote_plus(token) + '&server=1'
-                except Exception as e:
-                    log(f'xyzstreams_nfl: token fetch failed | {e}', xbmc.LOGWARNING)
-            if cat_m:
-                return _publish_live_manifest(stream_url, {'User-Agent': UA, 'Referer': referer, 'Origin': origin}, 'xyzstreams_nfl')
-            return _publish_direct_hls(stream_url, {'User-Agent': UA, 'Referer': referer, 'Origin': origin})
+                    chk = requests.get(stream_url, headers=hdrs, timeout=TIMEOUT)
+                except Exception:
+                    continue
+                if chk.status_code == 200 and chk.text.lstrip().startswith('#EXTM3U'):
+                    return _publish_live_manifest(stream_url, hdrs, 'xyzstreams_nfl')
+                log(f'xyzstreams_nfl: server {num} invalid ({chk.status_code}) | {host}', xbmc.LOGWARNING)
+            log(f'xyzstreams_nfl: no working server | {embed_url}', xbmc.LOGERROR)
+            return None
         except Exception as e:
             _log_error('xyzstreams_nfl', url, e)
             return None
-
-    @_guard
     def trendy48(self, url, parent=None):
         try:
             page_data = requests.get(
