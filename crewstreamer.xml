@@ -3926,15 +3926,31 @@ class streamer:
     @_guard
     def xyzstreams_nfl(self, url):
         try:
-            page_resp = requests.get(url, headers={'User-Agent': UA, 'Referer': _base_url(url) + '/'}, timeout=TIMEOUT)
-            tag_m = re.search(r'<iframe\b[^>]*\bid=["\']stream-player["\'][^>]*>', page_resp.text, re.I)
-            src_m = re.search(r'\bsrc=["\']([^"\']+)', tag_m.group(0)) if tag_m else None
-            if src_m:
-                embed_url  = urljoin(page_resp.url, html.unescape(src_m.group(1)))
-                embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': page_resp.url}, timeout=TIMEOUT).text
+            sid_m = re.search(r'(?:^|&)streamid=([^&]+)', _up(url).query)
+            if sid_m:
+                xbase     = _base_url(url)
+                team      = re.sub(r'[^a-z]', '', unquote(sid_m.group(1)).lower())
+                embed_url = xbase + '/embed?' + sid_m.group(1)
+                try:
+                    homepage = requests.get(xbase + '/', headers={'User-Agent': UA}, timeout=TIMEOUT).text
+                    for href, inner in re.findall(r'<a[^>]+href="(nfl-\d+\.html)"[^>]*>(.*?)</a>', homepage, re.S):
+                        titletext = re.sub(r'[^a-z]', '', re.sub(r'<[^>]+>', '', inner).lower())
+                        if team and team in titletext:
+                            embed_url = xbase + '/embed?nfl' + re.search(r'nfl-(\d+)', href).group(1)
+                            break
+                except Exception:
+                    pass
+                embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
             else:
-                embed_url  = page_resp.url
-                embed_html = page_resp.text
+                page_resp = requests.get(url, headers={'User-Agent': UA, 'Referer': _base_url(url) + '/'}, timeout=TIMEOUT)
+                tag_m = re.search(r'<iframe\b[^>]*\bid=["\']stream-player["\'][^>]*>', page_resp.text, re.I)
+                src_m = re.search(r'\bsrc=["\']([^"\']+)', tag_m.group(0)) if tag_m else None
+                if src_m:
+                    embed_url  = urljoin(page_resp.url, html.unescape(src_m.group(1)))
+                    embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': page_resp.url}, timeout=TIMEOUT).text
+                else:
+                    embed_url  = page_resp.url
+                    embed_html = page_resp.text
             q = _up(embed_url).query
             idm = re.search(r'(?:^|&)(?:streamid|stream)=([^&]+)', q)
             stream_id = (unquote(idm.group(1)) if idm else q.split('&')[0]).strip()
