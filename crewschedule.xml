@@ -654,41 +654,26 @@ class streamer:
     def volokit(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            matches   = re.findall(
-                r'(?s)<tr class="date">\s*<td[^>]*>\s*([^<]+?)\s*</td>'
-                r'|(?:<span class="timegmt[^"]*">\s*([^<]*?)\s*</span>.*?)?padding:0">([^<]*).*?href="([^"]*)',
-                page_data
-            )
-            results   = []
-            day       = datetime.now(timezone.utc).strftime('%b %d, %Y')
-            rollover  = 0
-            last_time = ''
-            for date_text, time_text, title, href in matches:
-                if date_text:
-                    day       = html.unescape(date_text).split(',', 1)[-1].strip()
-                    rollover  = 0
-                    last_time = ''
+            results = []
+            for m in re.finditer(r'<a class="row MaclariListele[^"]*"\s+href="([^"]+)"[^>]*>(.*?)</a>', page_data, re.S):
+                href  = html.unescape(m.group(1)).strip()
+                block = m.group(2)
+                tb    = re.search(r'<span class="time-badge[^"]*">\s*(.*?)\s*</span>', block, re.S)
+                time_text = re.sub(r'\s+', ' ', html.unescape(tb.group(1)).strip()) if tb else ''
+                hm = re.search(r'<h4[^>]*>\s*([^<]+?)\s*</h4>', block)
+                if hm:
+                    title = html.unescape(hm.group(1)).strip()
+                else:
+                    teams = re.findall(r'<img\s+alt="([^"]+)"\s+src="[^"]*/assets/team/', block)
+                    title = ' vs '.join(html.unescape(x).strip() for x in teams[:2]) if teams else ''
+                if not href or not title:
                     continue
-                time_text = time_text.strip()
-                time_str  = ''
-                if time_text:
-                    if time_text < last_time:
-                        rollover += 1
-                    last_time = time_text
-                    try:
-                        dt = datetime.strptime(f'{day} {time_text}', '%b %d, %Y %H:%M').replace(tzinfo=timezone.utc) + timedelta(days=rollover)
-                        if dt < _et_to_utc(datetime.strptime(day, '%b %d, %Y')):
-                            dt += timedelta(days=1)
-                        time_str = _to_local(dt).strftime('%m/%d %I:%M %p').lstrip('0')
-                    except Exception:
-                        pass
-                results.append((href, self._label(time_str, html.unescape(title).strip())))
+                results.append((href, self._label(time_text, title)))
             return results or None
         except Exception as e:
             _log_error('volokit', url, e)
             return None
 
-    @_guard
     def streameast_ga(self, url):
         try:
             now = datetime.now().date()
