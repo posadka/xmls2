@@ -1444,8 +1444,6 @@ class streamer:
                     seen.add(href)
                     sm = re.search(r'data-status="([^"]*)"', attrs)
                     st = html.unescape(sm.group(1)).strip() if sm else ''
-                    if st.upper() in ('FT', 'FINAL', 'ENDED', 'FINISHED', 'DONE'):
-                        continue
                     teams = []
                     for tl in re.findall(r'<div[^>]*class="[^"]*ss-team-line[^"]*"[^>]*>(.*?)</div>', block, re.S):
                         txt = re.sub(r'<[^>]+>', ' ', tl)
@@ -1462,7 +1460,8 @@ class streamer:
                         slug  = re.sub(r'-1$', '', slug)
                         title = slug.replace('-', ' ').title()
                     watch_url = root + '/' + href.lstrip('/')
-                    label = '[COLOR dodgerblue]' + (st or 'LIVE') + '[/COLOR] [COLOR orange]' + title + '[/COLOR]'
+                    scolor = 'red' if st.upper() == 'LIVE' else 'gray'
+                    label  = ('[COLOR ' + scolor + ']' + st + '[/COLOR] ' if st else '') + '[COLOR orange]' + title + '[/COLOR]'
                     results.append((watch_url, label))
             return results or None
         except Exception as e:
