@@ -543,7 +543,10 @@ class streamer:
     def streameast_vg(self, url):
         try:
             base      = _base_url(url)
-            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            try:
+                page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            except requests.exceptions.SSLError:
+                page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT, verify=False).text
             matches   = re.findall(
                 r'<a class="ev (?:ev-match|ev-plain)([^"]*)" href="([^"]+)" title="([^"]+)"[^>]*>(.*?)</a>',
                 page_data, re.S
