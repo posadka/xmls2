@@ -228,11 +228,14 @@ def _decode_pixel_segment(data):
         if 8 + size > len(raw):
             return None
         return raw[8:8 + size]
-    if not raw.startswith(PIXEL_MAGIC):
+    if len(raw) < 12:
         return None
     size = struct.unpack('>I', raw[8:12])[0]
+    if size <= 0 or 12 + size > len(raw):
+        return None
     body = raw[12:12 + size]
-    return gzip.decompress(body) if body[:2] == b'\x1f\x8b' else body
+    out = gzip.decompress(body) if body[:2] == b'\x1f\x8b' else body
+    return out if out[:1] == bytes([TS_SYNC_BYTE]) else None
 
 
 TIK_RAW = b'TIKTIKRAW'
