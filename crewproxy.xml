@@ -65,6 +65,12 @@ def log(msg, level=xbmc.LOGINFO):
     xbmc.log(f'{TAG} {msg}', level)
 
 
+_SEG_SESSION = requests.Session()
+_seg_adapter = requests.adapters.HTTPAdapter(pool_connections=10, pool_maxsize=50)
+_SEG_SESSION.mount('https://', _seg_adapter)
+_SEG_SESSION.mount('http://', _seg_adapter)
+
+
 def _get_with_retry(url, headers=None, timeout=TIMEOUT, session=None, attempts=3, backoff=0.3):
     """requests.get (or session.get) with a couple of quick retries on a
     transient connection failure - a dead/flapping CDN edge node refusing the
@@ -1143,7 +1149,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                     pass
 
             try:
-                resp = _get_with_retry(target, headers=key_headers, timeout=TIMEOUT)
+                resp = _get_with_retry(target, headers=key_headers, timeout=TIMEOUT, session=_SEG_SESSION)
                 if resp.status_code != 200:
                     log(f'key fetch bad status {resp.status_code} | {target}', xbmc.LOGERROR)
                     self.send_response(502)
@@ -1192,7 +1198,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                     self.end_headers()
                     return
             else:
-                resp = _get_with_retry(target, headers=seg_headers, timeout=TIMEOUT)
+                resp = _get_with_retry(target, headers=seg_headers, timeout=TIMEOUT, session=_SEG_SESSION)
                 if resp.status_code != 200:
                     log(f'segment fetch bad status {resp.status_code} | {_safe_source(target)}', xbmc.LOGERROR)
                     self.send_response(502)
