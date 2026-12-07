@@ -3855,20 +3855,26 @@ class streamer:
                     'Sec-Fetch-Mode':  'navigate',
                     'Sec-Fetch-Site':  'cross-site',
                 }
-            origin = _base_url(url)
+            origin   = _base_url(url)
+            ad_hosts = ('lijit', 'sharethis', 'tynt', 'pxdrop', 'histats', 'dtscout', 'crwdcntrl', 'amung', 'mrktmtrcs', 'doubleclick', 'adsystem', 'googletag')
             if 'sportsever' in _up(url).netloc:
                 se_url = url
                 parent = origin + '/'
             else:
-                page = sess.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
-                m = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*sportsever[^"\']*)["\']', page, re.I)
-                if not m:
-                    m = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*/frame/[^"\']*)["\']', page, re.I)
-                if not m:
-                    log(f'sportsever: no frame iframe | {url}', xbmc.LOGERROR)
+                page    = sess.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
+                content = None
+                for im in re.finditer(r'<iframe[^>]+src=["\']([^"\']+)["\']', page, re.I):
+                    src = html.unescape(im.group(1)).strip()
+                    if not src or src.startswith('about:') or any(a in src.lower() for a in ad_hosts):
+                        continue
+                    content = ('https:' + src) if src.startswith('//') else urljoin(url, src)
+                    break
+                if not content:
+                    log(f'sportsever: no content iframe | {url}', xbmc.LOGERROR)
                     return None
-                se_url = html.unescape(m.group(1)).strip()
-                se_url = ('https:' + se_url) if se_url.startswith('//') else urljoin(url, se_url)
+                if not any(x in content.lower() for x in ('sportsever', 'clapper', 'footybite', '/frame/')):
+                    return self.resolve(content)
+                se_url = content
                 parent = url
             se_html = sess.get(se_url, headers=ifh(parent), timeout=TIMEOUT).text
             cm = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*clapper[^"\']*)["\']', se_html, re.I)
