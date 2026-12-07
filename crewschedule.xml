@@ -426,6 +426,8 @@ class streamer:
                 u = self.footybite(url)
             elif 'kingdome' in url:
                 u = self.kingdome(url)
+            elif 'soccer-100.link' in url:
+                u = self.soccer100(url)
             else:
                 log(f'resolve: no handler matched for {url}', xbmc.LOGWARNING)
                 return None
@@ -1411,6 +1413,60 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('korast', url, e)
+            return None
+
+    @_guard
+    def soccer100(self, url):
+        try:
+            root = re.match(r'(https?://[^/]+)', url).group(1)
+            cm   = re.search(r'[?&]category=([^&]*)', url)
+            raw  = (cm.group(1) if cm else '').replace('%20', ' ').replace('+', ' ')
+            cats = [c.strip() for c in raw.split('|') if c.strip()]
+            if len(cats) > 1:
+                pages = [root + '/index.php?category=' + c.replace(' ', '+') for c in cats]
+            else:
+                pages = [url]
+            results = []
+            seen    = set()
+            for page_url in pages:
+                try:
+                    page = requests.get(page_url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
+                except Exception:
+                    continue
+                for m in re.finditer(r'<a\b([^>]*\bclass="[^"]*ss-match-row[^"]*"[^>]*)>(.*?)</a>', page, re.S):
+                    attrs, block = m.group(1), m.group(2)
+                    hm = re.search(r'href="(watch-[^"]+)"', attrs)
+                    if not hm:
+                        continue
+                    href = hm.group(1)
+                    if href in seen:
+                        continue
+                    seen.add(href)
+                    sm = re.search(r'data-status="([^"]*)"', attrs)
+                    st = html.unescape(sm.group(1)).strip() if sm else ''
+                    if st.upper() in ('FT', 'FINAL', 'ENDED', 'FINISHED', 'DONE'):
+                        continue
+                    teams = []
+                    for tl in re.findall(r'<div[^>]*class="[^"]*ss-team-line[^"]*"[^>]*>(.*?)</div>', block, re.S):
+                        txt = re.sub(r'<[^>]+>', ' ', tl)
+                        txt = re.sub(r'\s+', ' ', html.unescape(txt)).strip()
+                        txt = re.sub(r'\s+\d+$', '', txt).strip()
+                        if txt:
+                            teams.append(txt)
+                    if len(teams) >= 2:
+                        title = teams[0] + ' vs ' + teams[1]
+                    elif teams:
+                        title = teams[0]
+                    else:
+                        slug  = re.sub(r'^watch-\d+-[a-z0-9]+-', '', href.rstrip('/'))
+                        slug  = re.sub(r'-1$', '', slug)
+                        title = slug.replace('-', ' ').title()
+                    watch_url = root + '/' + href.lstrip('/')
+                    label = '[COLOR dodgerblue]' + (st or 'LIVE') + '[/COLOR] [COLOR orange]' + title + '[/COLOR]'
+                    results.append((watch_url, label))
+            return results or None
+        except Exception as e:
+            _log_error('soccer100', url, e)
             return None
 
     @_guard

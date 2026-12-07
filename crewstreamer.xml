@@ -593,7 +593,7 @@ def _dl_origin(url):
 
 
 def _dl_fetch(url, referer=None, embed=False):
-    headers = {'User-Agent': UA}
+    headers = {'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9'}
     if referer:
         headers['Referer'] = referer
     if embed:
@@ -1141,6 +1141,12 @@ class streamer:
                 u = self.footybite(url)
             elif 'kingdome' in url:
                 u = self.kingdome(url)
+            elif 'soccer-100.link' in url:
+                u = self.soccer100(url)
+            elif any(x in url for x in ['resports.cfd', 'sportsframe.site', 'espn-room.cfd', 'limewatch.cfd', 'sportsever.cfd']):
+                u = self.sportsever(url)
+            elif any(x in url for x in ['wildgames.bz', 'nonstopservice.org']):
+                u = self.wildgames(url)
             elif getattr(self, '_chasing', False):
                 self._unrouted = True
                 u = None
@@ -3774,7 +3780,7 @@ class streamer:
 
             iframe1_html = requests.get(
                 iframe1,
-                headers={'Referer': url, 'User-Agent': UA},
+                headers={'User-Agent': UA, 'Referer': url, 'Origin': _base_url(url), 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9', 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site'},
                 timeout=TIMEOUT
             ).text
             iframe2 = self._get_iframe_src(iframe1_html)
@@ -3787,7 +3793,7 @@ class streamer:
             origin = _base_url(iframe2)
             iframe2_html = requests.get(
                 iframe2,
-                headers={'Referer': iframe1, 'User-Agent': UA},
+                headers={'User-Agent': UA, 'Referer': iframe1, 'Origin': _base_url(iframe1), 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9', 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site'},
                 timeout=TIMEOUT
             ).text
             m = re.search(r"atob\('([^']+)", iframe2_html)
@@ -3798,6 +3804,113 @@ class streamer:
             return self.resolve(iframe2)
         except Exception as e:
             _log_error('streamsify', url, e)
+            return None
+
+    @_guard
+    def soccer100(self, url):
+        try:
+            origin = _base_url(url)
+            page   = requests.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
+            provs  = []
+            for link, body in re.findall(r'<tr[^>]*class="[^"]*ss-streamer-row[^"]*"[^>]*onclick="window\.open\(\s*\'([^\']+)\'[^>]*>(.*?)</tr>', page, re.S):
+                link = html.unescape(link).strip()
+                if not link.startswith('http') or 'soccer-100' in link:
+                    continue
+                if link in [p[0] for p in provs]:
+                    continue
+                nm = re.search(r'ss-streamer-name"[^>]*>([^<]+)', body)
+                ch = re.search(r'td-channel-name"[^>]*>\s*([^<]+?)\s*<', body)
+                label = nm.group(1).strip() if nm else _up(link).netloc.split('.')[0]
+                if ch and ch.group(1).strip():
+                    label = label + ' (' + ch.group(1).strip() + ')'
+                provs.append((link, label))
+            if not provs:
+                for link in re.findall(r'window\.open\(\s*\'(https?://[^\']+)\'', page):
+                    link = html.unescape(link).strip()
+                    if 'soccer-100' not in link and link not in [p[0] for p in provs]:
+                        provs.append((link, _up(link).netloc.split('.')[0]))
+            if not provs:
+                log(f'soccer100: no provider links | {url}', xbmc.LOGERROR)
+                return None
+            choice = 0 if len(provs) == 1 else _select('Choose Stream', [p[1] for p in provs])
+            if choice == -1:
+                return None
+            return self.resolve(provs[choice][0])
+        except Exception as e:
+            _log_error('soccer100', url, e)
+            return None
+
+    @_guard
+    def sportsever(self, url):
+        try:
+            sess = requests.Session()
+            def ifh(ref):
+                return {
+                    'User-Agent':      UA,
+                    'Referer':         ref,
+                    'Origin':          _base_url(ref),
+                    'Accept':          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Accept-Language': 'en-US,en;q=0.9',
+                    'Sec-Fetch-Dest':  'iframe',
+                    'Sec-Fetch-Mode':  'navigate',
+                    'Sec-Fetch-Site':  'cross-site',
+                }
+            origin = _base_url(url)
+            if 'sportsever' in _up(url).netloc:
+                se_url = url
+                parent = origin + '/'
+            else:
+                page = sess.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
+                m = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*sportsever[^"\']*)["\']', page, re.I)
+                if not m:
+                    m = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*/frame/[^"\']*)["\']', page, re.I)
+                if not m:
+                    log(f'sportsever: no frame iframe | {url}', xbmc.LOGERROR)
+                    return None
+                se_url = html.unescape(m.group(1)).strip()
+                se_url = ('https:' + se_url) if se_url.startswith('//') else urljoin(url, se_url)
+                parent = url
+            se_html = sess.get(se_url, headers=ifh(parent), timeout=TIMEOUT).text
+            cm = re.search(r'<iframe[^>]+src=["\']((?:https?:)?//[^"\']*clapper[^"\']*)["\']', se_html, re.I)
+            if not cm:
+                cm = re.search(r'<iframe[^>]+src=["\']([^"\']+/frame/[^"\']+)["\']', se_html, re.I)
+            if not cm:
+                log(f'sportsever: no player iframe | {se_url}', xbmc.LOGERROR)
+                return None
+            cl_url = html.unescape(cm.group(1)).strip()
+            cl_url = ('https:' + cl_url) if cl_url.startswith('//') else urljoin(se_url, cl_url)
+            cl_html = sess.get(cl_url, headers=ifh(se_url), timeout=TIMEOUT).text
+            sm = re.search(r'(?:var|let|const)\s+streamUrl\s*=\s*["\']((?:https?:)?//[^"\']+\.m3u8[^"\']*)["\']', cl_html)
+            if not sm:
+                sm = re.search(r'((?:https?:)?//[^\s"\'<>]+\.m3u8[^\s"\'<>]*)', cl_html)
+            if not sm:
+                log(f'sportsever: no stream url | {cl_url}', xbmc.LOGERROR)
+                return None
+            stream = sm.group(1).replace('\\/', '/')
+            stream = ('https:' + stream) if stream.startswith('//') else stream
+            clo     = _base_url(cl_url)
+            headers = {'User-Agent': UA, 'Referer': clo + '/', 'Origin': clo}
+            return _publish_live_manifest(stream, headers, 'sportsever', session=sess)
+        except Exception as e:
+            _log_error('sportsever', url, e)
+            return None
+
+    @_guard
+    def wildgames(self, url):
+        try:
+            origin = _base_url(url)
+            page   = requests.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
+            m = re.search(r'<iframe[^>]+src=["\']([^"\']*(?:streamec|streamcenter|embedcenter|/embed/)[^"\']*)["\']', page, re.I)
+            if not m:
+                m = re.search(r'<iframe[^>]+src=["\']([^"\']+)["\']', page, re.I)
+            if not m:
+                log(f'wildgames: no iframe | {url}', xbmc.LOGERROR)
+                return None
+            frame = html.unescape(m.group(1)).strip()
+            frame = ('https:' + frame) if frame.startswith('//') else urljoin(url, frame)
+            return self.resolve(frame)
+        except Exception as e:
+            _log_error('wildgames', url, e)
             return None
 
     @_guard
@@ -3976,17 +4089,23 @@ class streamer:
             sid_m = re.search(r'(?:^|&)streamid=([^&]+)', _up(url).query)
             if sid_m:
                 xbase     = _base_url(url)
-                team      = re.sub(r'[^a-z]', '', unquote(sid_m.group(1)).lower())
+                raw_id    = unquote(sid_m.group(1)).strip()
+                team      = re.sub(r'[^a-z]', '', raw_id.lower())
                 embed_url = xbase + '/embed?' + sid_m.group(1)
+                matched   = bool(re.match(r'(?i)^(?:nfl|nba|nhl|mlb|ncaa\w*)\d+$', raw_id))
                 try:
                     homepage = requests.get(xbase + '/', headers={'User-Agent': UA}, timeout=TIMEOUT).text
                     for href, inner in re.findall(r'<a[^>]+href="(nfl-\d+\.html)"[^>]*>(.*?)</a>', homepage, re.S):
                         titletext = re.sub(r'[^a-z]', '', re.sub(r'<[^>]+>', '', inner).lower())
                         if team and team in titletext:
                             embed_url = xbase + '/embed?nfl' + re.search(r'nfl-(\d+)', href).group(1)
+                            matched   = True
                             break
                 except Exception:
                     pass
+                if not matched:
+                    log(f'xyzstreams_nfl: no live game for {team} (ended or not listed) | {url}', xbmc.LOGERROR)
+                    return None
                 embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
             else:
                 page_resp = requests.get(url, headers={'User-Agent': UA, 'Referer': _base_url(url) + '/'}, timeout=TIMEOUT)
