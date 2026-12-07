@@ -756,10 +756,10 @@ def _dl_watch(player_url, referer):
     channel = re.search(r'const\s+CHANNEL\s*=\s*"([^"]+)"', page)
     ticket = re.search(r'const\s+TICKET\s*=\s*"([^"]+)"', page)
     if edge and channel:
-        token_url = f'{edge.group(1).rstrip("/")}/api/playlist-token?slug={quote_plus(channel.group(1))}'
         if not ticket or not ticket.group(1).strip():
-            log('daddylive: player did not provide a TICKET credential', xbmc.LOGWARNING)
+            log('daddylive: watch player requires in-browser stream auth, skipping', xbmc.LOGDEBUG)
             return None
+        token_url = f'{edge.group(1).rstrip("/")}/api/playlist-token?slug={quote_plus(channel.group(1))}'
         token_url += f'&tk={quote_plus(ticket.group(1))}'
         return src, embed_url, token_url
     return src, embed_url
