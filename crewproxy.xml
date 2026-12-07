@@ -79,6 +79,8 @@ def _get_with_retry(url, headers=None, timeout=TIMEOUT, session=None, attempts=3
     for attempt in range(attempts):
         try:
             return getter(url, headers=headers or {}, timeout=timeout)
+        except requests.exceptions.SSLError:
+            return getter(url, headers=headers or {}, timeout=timeout, verify=False)
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
             last_exc = e
             if attempt < attempts - 1:

@@ -2781,7 +2781,10 @@ class streamer:
             stream_url = cipher.decrypt_and_verify(ct_with_tag[:-16], ct_with_tag[-16:]).decode('utf-8').strip()
             log(f'embedsports stream URL: {stream_url}')
             headers2 = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
-            manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT)
+            try:
+                manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT)
+            except requests.exceptions.SSLError:
+                manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT, verify=False)
             if not manifest_resp.text.lstrip().startswith('#EXTM3U'):
                 log(f'embedsports: master playlist invalid | {stream_url} | body: {manifest_resp.text[:200]!r}', xbmc.LOGERROR)
                 return None
@@ -2932,7 +2935,10 @@ class streamer:
                 return None
 
             headers2 = {'User-Agent': chrome_ua, 'Referer': 'https://sportsframe.me/', 'Origin': 'https://sportsframe.me'}
-            manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT)
+            try:
+                manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT)
+            except requests.exceptions.SSLError:
+                manifest_resp = requests.get(stream_url, headers=headers2, timeout=TIMEOUT, verify=False)
             if not manifest_resp.text.lstrip().startswith('#EXTM3U'):
                 log(f'embedsports: master playlist invalid | {stream_url} | body: {manifest_resp.text[:200]!r}', xbmc.LOGERROR)
                 return None
