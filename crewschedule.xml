@@ -1112,6 +1112,8 @@ class streamer:
             w_sport = [x.strip().lower() for x in want.get('sport', '').replace('+', ' ').split('|') if x.strip()]
             w_league = [x.strip().lower() for x in want.get('league', '').replace('+', ' ').split('|') if x.strip()]
             data    = requests.get(feed_url, headers={'User-Agent': UA}, timeout=TIMEOUT).json()
+            if isinstance(data, dict):
+                data = data.get('matches') or data.get('data') or []
             results = []
             for entry in data:
                 if 'IframeURL' in entry:
@@ -1160,6 +1162,29 @@ class streamer:
                     except Exception:
                         time_str = raw_time
                     label = f'[COLOR dodgerblue]{league} {time_str}[/COLOR] [COLOR orange]{team1} vs {team2}[/COLOR]'
+                    results.append((iframe_url, label))
+                elif 'iframeUrl' in entry:
+                    iframe_url = (entry.get('iframeUrl') or '').strip()
+                    if not iframe_url:
+                        continue
+                    league   = html.unescape((entry.get('league') or '').strip())
+                    lg       = league.lower()
+                    e_sport  = lg if lg in ('nfl', 'nba', 'nhl', 'mlb', 'wnba') else 'soccer'
+                    if w_sport and e_sport not in w_sport:
+                        continue
+                    if w_league and not any(w in lg for w in w_league):
+                        continue
+                    team1  = html.unescape((entry.get('teamOne') or '').strip())
+                    team2  = html.unescape((entry.get('teamTwo') or '').strip())
+                    d_txt  = (entry.get('date') or '').strip()
+                    t_txt  = (entry.get('time') or '').strip()
+                    try:
+                        dt_utc   = (datetime.strptime(f'{d_txt} {t_txt}', '%Y-%m-%d %H:%M') - timedelta(hours=5)).replace(tzinfo=timezone.utc)
+                        time_str = _to_local(dt_utc).strftime('%m/%d %I:%M %p').lstrip('0')
+                    except Exception:
+                        time_str = t_txt
+                    title = f'{team1} vs {team2}' if team2 else team1
+                    label = f'[COLOR dodgerblue]{league} {time_str}[/COLOR] [COLOR orange]{title}[/COLOR]'
                     results.append((iframe_url, label))
                 else:
                     name       = html.unescape(entry.get('name', '')).strip()
