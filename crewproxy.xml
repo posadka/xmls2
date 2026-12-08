@@ -19,6 +19,8 @@ import http.server
 from urllib.parse import urlparse, parse_qs, unquote, quote_plus, urljoin
 
 import requests
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 try:
     from Cryptodome.Cipher import AES as _PlaylistAES

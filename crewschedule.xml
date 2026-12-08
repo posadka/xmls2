@@ -22,6 +22,8 @@ import html
 from datetime import datetime, timedelta, timezone
 
 import requests
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import xbmc
 import xbmcgui
 
@@ -382,6 +384,8 @@ class streamer:
                 u = self.streameast(url)
             elif any(x in url for x in ['streameast.vg', 'foxxy.st', 'foxiy.st']):
                 u = self.streameast_vg(url)
+            elif 'foxtrend' in url:
+                u = self.foxtrend(url)
             elif any(x in url for x in ['sportzone.su', 'cdnsport.ru', 'esportssurge', 'ripplenetwork']):
                 u = self.sportzone(url)
             elif any(x in url for x in ['buffstreams', 'ibuffstreams']):
@@ -572,6 +576,43 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('streameast_vg', url, e)
+            return None
+
+    @_guard
+    def foxtrend(self, url):
+        try:
+            try:
+                page = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            except requests.exceptions.SSLError:
+                page = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT, verify=False).text
+            cards = re.findall(
+                r'<a class="(tf-ev[^"]*)" href="([^"]+)"[^>]*?title="([^"]+)"[^>]*>(.*?)</a>',
+                page, re.S
+            )
+            results = []
+            for status_cls, href, title, block in cards:
+                title = html.unescape(title).strip()
+                href  = html.unescape(href).strip()
+                if href.startswith('http'):
+                    event_url = href
+                else:
+                    event_url = 'https://foxje.st/event/' + href.rsplit('/', 1)[-1]
+                if any(x in status_cls for x in ('tf-evlive', 'is-live', 'tf-live')) or '>LIVE<' in block.upper():
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    time_str   = ''
+                    time_match = re.search(r'<time[^>]+datetime="([^"]+)"', block)
+                    if time_match:
+                        try:
+                            dt = datetime.strptime(time_match.group(1), '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+                            time_str = _to_local(dt).strftime('%m/%d %I:%M %p').lstrip('0')
+                        except Exception:
+                            pass
+                    label = self._label(time_str, title)
+                results.append((event_url, label))
+            return results or None
+        except Exception as e:
+            _log_error('foxtrend', url, e)
             return None
 
     @_guard

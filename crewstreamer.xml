@@ -15,6 +15,8 @@ import threading
 from datetime import datetime, timedelta
 
 import requests
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import xbmc
 import xbmcgui
 import xbmcaddon
