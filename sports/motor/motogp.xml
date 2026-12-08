@@ -318,71 +318,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-<link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/f1.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/f1_fanart.jpg</fanart>
-<regex>
-<name>makelist</name>
-<listrepeat><![CDATA[
-        <title>[COLOR orange][makelist.param2][/COLOR]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail>[makelist.param1]</thumbnail>
-]]></listrepeat>
-<expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'motogpstreams.php'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/fsports_base.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-<page></page>
-</regex>
-<regex>
-  <name>makelist2</name>
-<expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Playing Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'Done!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-<page></page>
-</regex>
-</item>
-
-<item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/f1.png</thumbnail>
@@ -633,6 +568,70 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 
+<item>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
+<link>$doregex[makelist]</link>
+<regex>
+<name>makelist</name>
+<listrepeat><![CDATA[
+    <title>[COLOR orange] [makelist.param2][/COLOR] [COLOR dodgerblue] [makelist.param3][/COLOR]</title>
+  <link>$doregex[makelist2]</link>
+  <thumbnail></thumbnail>
+]]></listrepeat>
+<expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    sport = 'sport/race/'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/volokit.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+<page></page>
+</regex>
+<regex>
+<name>makelist2</name>
+<expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Playing Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'Done!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+<page></page>
+</regex>
+</item>
+
 
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
@@ -762,24 +761,25 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (G24)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/f1.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/f1_fanart.jpg</fanart>
 <regex>
 <name>makelist</name>
 <listrepeat><![CDATA[
-    <title>[COLOR orange] [makelist.param2][/COLOR] [COLOR dodgerblue] [makelist.param3][/COLOR]</title>
-  <link>$doregex[makelist2]</link>
-  <thumbnail></thumbnail>
+        <title>[COLOR orange][makelist.param2][/COLOR]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail>[makelist.param1]</thumbnail>
 ]]></listrepeat>
 <expres><![CDATA[#$pyFunction
 def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from resources.lib.modules import client, control
     import re
     from urllib.parse import urljoin
-    sport = 'sport/race/'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/g24.xml')
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'motogpstreams.php'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/fsports_base.xml')
     base = re.findall('"([^"]*)', base_url)[0]
     full_url = urljoin(base, sport)
     url = client.schedule(full_url)
@@ -788,7 +788,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 <regex>
-<name>makelist2</name>
+  <name>makelist2</name>
 <expres><![CDATA[#$pyFunction
 def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from resources.lib.modules import client
@@ -824,9 +824,8 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (DUDE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 <link>$doregex[makelist]</link>
@@ -842,8 +841,8 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from resources.lib.modules import client, control
     import re
     from urllib.parse import urljoin
-    sport = 'sport/race/'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/volokit.xml')
+    sport = 'category/motogp/'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/dude.xml')
     base = re.findall('"([^"]*)', base_url)[0]
     full_url = urljoin(base, sport)
     url = client.schedule(full_url)
@@ -949,6 +948,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
+
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FB)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -1011,70 +1011,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 
-<item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (DUDE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
-<link>$doregex[makelist]</link>
-<regex>
-<name>makelist</name>
-<listrepeat><![CDATA[
-    <title>[COLOR orange] [makelist.param2][/COLOR] [COLOR dodgerblue] [makelist.param3][/COLOR]</title>
-  <link>$doregex[makelist2]</link>
-  <thumbnail></thumbnail>
-]]></listrepeat>
-<expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    sport = 'category/motogp/'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/dude.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-<page></page>
-</regex>
-<regex>
-<name>makelist2</name>
-<expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Playing Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'Done!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-<page></page>
-</regex>
-</item>
-
 <plugin>
 <name>Testings</name>
 <link>plugin://plugin.video.thecrew/?action=developer</link>
@@ -1086,11 +1022,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 </dir>
-<item
-    <title>[COLOR orchid]¤¤¤¤¤[/COLOR] [COLOR white]MOTO GP[/COLOR] [COLOR orchid]CHANNELS[/COLOR] [COLOR orchid]¤¤¤¤¤[/COLOR]</title>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
-</item>
 <dir
     <title>[COLOR orchid]¤[/COLOR] [COLOR white]ESPN[/COLOR] [COLOR orchid]SPORTS[/COLOR] [COLOR orchid]¤[/COLOR]</title>
     <link>https://bitbucket.org/threw/xmls2/raw/master/sports/channels/espn.xml</link>

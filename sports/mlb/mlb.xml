@@ -124,6 +124,77 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </item>
 
 <item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (FLY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    sport = '#sport=mlb'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/flyembed.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page></page>
+    </regex>
+</item>
+
+<dir
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] DIRECTS[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>http://team-crew.co.uk/Crew/mlb.xml</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+</dir>
+
+<item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (GSE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
@@ -185,22 +256,69 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 
-<item
-    <title>Pirates vs Rays</title>
-    <link>
-        <sublink>https://n7.zohanayaan.com:1686/hls/mpittsburghpirates.m3u8?md5=GF2BPXRF22v7xzUWO9YEPA&expires=1776471896|Referer=https%3A%2F%2Fexposestrat.com%2F&Origin=https%3A%2F%2Fexposestrat.com&User-Agent=Mozilla%2F5.0+%28Macintosh%3B+Intel+Mac+OS+X+10_15_7%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F146.0.0.0+Safari%2F537.36</sublink>
-        <sublink>https://mainstreams.pro/hls/Czajafjihafch18.m3u8?st=6Kr-_0C_UdJmHgtXLw62EVRnIKSHrOWKGtHFH8Z0e0I&e=1776477333|Referer=https://streams.center/&User-Agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36</sublink>
-        <sublink>https://to2.tofiles.cfd/live/44/stream.m3u8?expires=1776465792&token=796a2bffd04a046c628b0b7a22f007b4fbdde9da56cf45531c2aa91c7883de32|User-Agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36&Referer=https://sharkstreams.net/get-stream.php?channel=2006/&Origin=https://sharkstreams.net</sublink>
-        <sublink></sublink>
-    </link>
-</item>
-
-<dir
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] DIRECTS[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>http://team-crew.co.uk/Crew/mlb.xml</link>
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (SC)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-</dir>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    sport = '?sport=baseball'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streame.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page></page>
+    </regex>
+</item>
 
 <item>
     <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (RS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
@@ -263,266 +381,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     return result[0]
 ]]></expres>
         <page></page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (GR)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'mlb'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/gr.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (G24)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'sport/mlb/'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/g24.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'redditmlbstreams'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/volokit.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (MS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'league/mlbwildcard'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/meth.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
     </regex>
 </item>
 
@@ -611,194 +469,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
     sport = 'MLB'
     base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/cst.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (XYZ)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client,control
-    url = client.schedule('https://guide.alexyoung65656.workers.dev/https://stats-api.sportsnet.ca/ticker?league=mlb')
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (PS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'mlb-streams'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/playoff.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page>[makelist.param1]</page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (CCS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
-    sport = 'index.php?sport=MLB'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/ccs.xml')
     base = re.findall('"([^"]*)', base_url)[0]
     full_url = urljoin(base, sport)
     url = client.schedule(full_url)
@@ -1161,6 +831,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page>[makelist.param1]</page>
     </regex>
 </item>
+
 <item>
     <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>$doregex[makelist]</link>
@@ -1223,6 +894,70 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     </regex>
 </item>
 
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'redditmlbstreams'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/volokit.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page>[makelist.param1]</page>
+    </regex>
+</item>
 
 <item>
     <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
@@ -1350,7 +1085,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page>[makelist.param1]</page>
     </regex>
 </item>
-
 <item>
     <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (FOXY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>$doregex[makelist]</link>
@@ -1416,8 +1150,9 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     </regex>
 </item>
 
+
 <item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (SC)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (MS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>$doregex[makelist]</link>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
@@ -1433,8 +1168,9 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from resources.lib.modules import client, control
     import re
     from urllib.parse import urljoin
-    sport = '?sport=baseball'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streame.xml')
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'league/mlbwildcard'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/meth.xml')
     base = re.findall('"([^"]*)', base_url)[0]
     full_url = urljoin(base, sport)
     url = client.schedule(full_url)
@@ -1476,7 +1212,195 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     pDialog.close()
     return result[0]
 ]]></expres>
+        <page>[makelist.param1]</page>
+    </regex>
+</item>
+
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (PS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'mlb-streams'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/playoff.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
         <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page>[makelist.param1]</page>
+    </regex>
+</item>
+
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (CCS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'index.php?sport=MLB'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/ccs.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page>[makelist.param1]</page>
+    </regex>
+</item>
+
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (XYZ)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client,control
+    url = client.schedule('https://guide.alexyoung65656.workers.dev/https://stats-api.sportsnet.ca/ticker?league=mlb')
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page>[makelist.param1]</page>
     </regex>
 </item>
 
@@ -1499,70 +1423,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from urllib.parse import urljoin
     sport = 'category/mlb/'
     base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/dude.xml')
-    base = re.findall('"([^"]*)', base_url)[0]
-    full_url = urljoin(base, sport)
-    url = client.schedule(full_url)
-    return url
-]]></expres>
-        <page></page>
-    </regex>
-    <regex>
-        <name>makelist2</name>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client
-    import xbmc, xbmcgui, threading
-    pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
-    result = [None]
-    done = [False]
-    def fetch():
-        result[0] = client.external('[makelist.param1]')
-        done[0] = True
-    t = threading.Thread(target=fetch)
-    t.start()
-    progress = 0
-    while not done[0]:
-        if pDialog.iscanceled():
-            pDialog.close()
-            return
-        if progress < 90:
-            progress += 2
-        pDialog.update(progress, 'The Crew Is Finding Your Event...')
-        xbmc.sleep(200)
-    if not result[0]:
-        pDialog.update(100, 'Stream not found.')
-        xbmc.sleep(2000)
-        pDialog.close()
-        return
-    pDialog.update(100, 'The Crew Is Playing Your Event!')
-    xbmc.sleep(2000)
-    pDialog.close()
-    return result[0]
-]]></expres>
-        <page></page>
-    </regex>
-</item>
-
-<item>
-    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (FLY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
-    <link>$doregex[makelist]</link>
-    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
-    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
-    <regex>
-        <name>makelist</name>
-        <listrepeat><![CDATA[
-        <title>[makelist.param2]</title>
-        <link>$doregex[makelist2]</link>
-        <thumbnail></thumbnail>
-        ]]></listrepeat>
-        <expres><![CDATA[#$pyFunction
-def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    from resources.lib.modules import client, control
-    import re
-    from urllib.parse import urljoin
-    sport = '#sport=mlb'
-    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/flyembed.xml')
     base = re.findall('"([^"]*)', base_url)[0]
     full_url = urljoin(base, sport)
     url = client.schedule(full_url)
@@ -1669,6 +1529,71 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     return result[0]
 ]]></expres>
         <page></page>
+    </regex>
+</item>
+
+<item>
+    <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MLB LIVE[/COLOR] [COLOR orchid] (GR)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+    <link>$doregex[makelist]</link>
+    <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/mlb.png</thumbnail>
+    <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/mlb_fanart.jpg</fanart>
+    <regex>
+        <name>makelist</name>
+        <listrepeat><![CDATA[
+        <title>[makelist.param2]</title>
+        <link>$doregex[makelist2]</link>
+        <thumbnail></thumbnail>
+        ]]></listrepeat>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client, control
+    import re
+    from urllib.parse import urljoin
+    if not control.infoLabel('Container.PluginName') == 'plugin.video.thecrew': return
+    sport = 'mlb'
+    base_url = client.request('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/gr.xml')
+    base = re.findall('"([^"]*)', base_url)[0]
+    full_url = urljoin(base, sport)
+    url = client.schedule(full_url)
+    return url
+]]></expres>
+        <page></page>
+    </regex>
+    <regex>
+        <name>makelist2</name>
+        <expres><![CDATA[#$pyFunction
+def GetLSProData(page_data,Cookie_Jar,m,url = ''):
+    from resources.lib.modules import client
+    import xbmc, xbmcgui, threading
+    pDialog = xbmcgui.DialogProgress()
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    result = [None]
+    done = [False]
+    def fetch():
+        result[0] = client.external('[makelist.param1]')
+        done[0] = True
+    t = threading.Thread(target=fetch)
+    t.start()
+    progress = 0
+    while not done[0]:
+        if pDialog.iscanceled():
+            pDialog.close()
+            return
+        if progress < 90:
+            progress += 2
+        pDialog.update(progress, 'The Crew Is Finding Your Event...')
+        xbmc.sleep(200)
+    if not result[0]:
+        pDialog.update(100, 'Stream not found.')
+        xbmc.sleep(2000)
+        pDialog.close()
+        return
+    pDialog.update(100, 'The Crew Is Playing Your Event!')
+    xbmc.sleep(2000)
+    pDialog.close()
+    return result[0]
+]]></expres>
+        <page>[makelist.param1]</page>
     </regex>
 </item>
 
