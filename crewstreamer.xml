@@ -1069,7 +1069,7 @@ class streamer:
                 u = self.ripplestreamsfouru(url)
             elif any(x in url for x in ['kora', 'vertex.st', 'virazo.sx']):
                 u = self.korast(url)
-            elif '/flyemb/' in url or any(x in url for x in ['timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd', 'shoewiki.click']):
+            elif '/flyemb/' in url or any(x in url for x in ['timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd', 'shoewiki.click', 'prodigyliquise.ddns.net']):
                 u = self.timstreams(url, 'https://tim-streams.com/')
             elif any(x in url for x in ['streamify', 'streamsify']):
                 u = self.streamsify(url)
@@ -1202,7 +1202,11 @@ class streamer:
                     break
 
             if not s:
-                s = client.parseDOM(r, 'source', ret='src', attrs={'type': 'video.+?'})
+                for tag in re.findall(r'<source\b[^>]*>', r):
+                    if re.search(r'type\s*=\s*["\']video', tag):
+                        mm = re.search(r'src\s*=\s*["\']([^"\']+)["\']', tag)
+                        if mm:
+                            s.append(mm.group(1))
 
             s = ['http:' + i if i.startswith('//') else i for i in s]
             s = [urljoin(url, i) if not i.startswith('http') else i for i in s]
@@ -2273,7 +2277,7 @@ class streamer:
             src = src_m.group(1).strip()
             if src.startswith('//'):
                 src = 'https:' + src
-            if '/flyemb/' in src or any(d in src for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd')):
+            if '/flyemb/' in src or any(d in src for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd', 'shoewiki.click', 'prodigyliquise.ddns.net')):
                 return self.timstreams(src, url)
             return self.resolve(src)
         except Exception as e:
@@ -3361,7 +3365,7 @@ class streamer:
             if not embed_url:
                 log(f'flyembed: no embed iframe | {url}', xbmc.LOGERROR)
                 return None
-            if '/flyemb/' in embed_url or any(d in embed_url for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd')):
+            if '/flyemb/' in embed_url or any(d in embed_url for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd', 'shoewiki.click', 'prodigyliquise.ddns.net')):
                 log(f'flyembed: embed iframe is a timstreams-family host, delegating | {embed_url}', xbmc.LOGWARNING)
                 return self.timstreams(embed_url, url)
             if any(d in embed_url for d in ('taifood-blog', 'embedsports.top', 'pooembed', 'embedindia')):
@@ -4189,7 +4193,7 @@ class streamer:
                 log(f'trendy48: no iframe src found | {url}', xbmc.LOGERROR)
                 return None
             iframe_url = html.unescape(m.group(1)).strip()
-            if '/flyemb/' in iframe_url or any(d in iframe_url for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd')):
+            if '/flyemb/' in iframe_url or any(d in iframe_url for d in ('timstreams', 'icelanders.st', 'vixnuvew.uk', 'hux-giants', 'cdx-08192', 'epiembeds.online', 'exmxbxe.cfd', 'ehgembxe.cfd', 'shoewiki.click', 'prodigyliquise.ddns.net')):
                 return self.timstreams(iframe_url, url)
             return self.resolve(iframe_url)
         except Exception as e:
