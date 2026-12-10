@@ -334,6 +334,8 @@ class streamer:
         try:
             if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']):
                 u = self.daddylive(url)
+            elif 'reedstreams' in url:
+                u = self.reedstreams(url)
             elif 'watchprowrestling' in url:
                 u = self.watchprowrestling(url)
             elif 'sports247.ru' in url:
@@ -1988,6 +1990,44 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('topstreamer', url, e)
+            return None
+
+    @_guard
+    def reedstreams(self, url):
+        try:
+            base = _base_url(url)
+            data = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
+            games = data.get('matches') if isinstance(data, dict) else data
+            results = []
+            for game in games or []:
+                sources = game.get('sources') or []
+                if not sources:
+                    continue
+                teams = game.get('teams') or {}
+                home  = (teams.get('home') or {}).get('name')
+                away  = (teams.get('away') or {}).get('name')
+                title = f'{away} vs {home}' if home and away else (game.get('title') or '')
+                if not title:
+                    continue
+                league   = game.get('league_name') or (game.get('league') or {}).get('name') or ''
+                is_replay = bool(game.get('replay')) or game.get('status') == 'Replay'
+                ts = game.get('date')
+                time_str = ''
+                if ts and not is_replay:
+                    try:
+                        dt = _to_local(datetime.fromtimestamp(ts / 1000, tz=timezone.utc))
+                        time_str = dt.strftime('%m/%d %I:%M %p').lstrip('0')
+                    except Exception:
+                        pass
+                if is_replay:
+                    label = f'[COLOR red]REPLAY[/COLOR] [COLOR dodgerblue]{league}[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    meta  = (league + ' ' + time_str).strip()
+                    label = f'[COLOR dodgerblue]{meta}[/COLOR] [COLOR orange]{title}[/COLOR]'
+                results.append((json.dumps({'reedstreams': True, 'sources': sources}), label))
+            return results or None
+        except Exception as e:
+            _log_error('reedstreams', url, e)
             return None
 
     @_guard

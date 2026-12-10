@@ -994,7 +994,11 @@ class streamer:
     @_fallback
     def resolve(self, url):
         try:
-            if '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and 'watch.php' in url):
+            if '"reedstreams"' in url:
+                u = self.reedstreams(url)
+            elif 'ok.ru/videoembed' in url or 'ok.ru/video/' in url:
+                u = self._okru(url)
+            elif '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and 'watch.php' in url):
                 u = self.daddylive(url)
             elif any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and re.search(r'/stream-\d+\.php', url):
                 cid = re.search(r'/stream-(\d+)\.php', url).group(1)
@@ -4330,6 +4334,51 @@ class streamer:
             return _publish_ws_manifest(playlist_text, {'User-Agent': UA, 'Origin': origin}, ws_config, 'topstreamer')
         except Exception as e:
             _log_error('topstreamer', url, e)
+            return None
+
+    @_guard
+    def reedstreams(self, url):
+        try:
+            data    = json.loads(url)
+            sources = data.get('sources') if isinstance(data, dict) else data
+            if not sources:
+                log('reedstreams: empty sources list', xbmc.LOGERROR)
+                return None
+            if len(sources) == 1:
+                choice = 0
+            else:
+                labels = [str(s.get('sourceName') or s.get('name') or s.get('source') or '?') for s in sources]
+                choice = _select('Choose Source', labels)
+            if choice == -1:
+                return None
+            embed_url = (sources[choice] or {}).get('embedUrl')
+            if not embed_url:
+                log(f'reedstreams: no embedUrl | {sources[choice]}', xbmc.LOGERROR)
+                return None
+            return self.resolve(embed_url)
+        except Exception as e:
+            _log_error('reedstreams', url, e)
+            return None
+
+    def _okru(self, url):
+        try:
+            m = re.search(r'/(?:videoembed|video)/(\d+)', url)
+            embed = 'https://ok.ru/videoembed/' + m.group(1) if m else url
+            page = requests.get(embed, headers={'User-Agent': UA}, timeout=TIMEOUT).text
+            mm = re.search(r'data-options="([^"]+)"', page)
+            if not mm:
+                log(f'okru: options missing | {embed}', xbmc.LOGERROR)
+                return None
+            meta = json.loads(html.unescape(mm.group(1))).get('flashvars', {}).get('metadata')
+            if isinstance(meta, str):
+                meta = json.loads(meta)
+            stream = (meta or {}).get('hlsManifestUrl') or (meta or {}).get('ondemandHls')
+            if not stream:
+                log(f'okru: no hls | {embed}', xbmc.LOGERROR)
+                return None
+            return _publish_direct_hls(stream, {'User-Agent': UA, 'Referer': 'https://ok.ru/', 'Origin': 'https://ok.ru'})
+        except Exception as e:
+            _log_error('okru', url, e)
             return None
 
     @_guard
