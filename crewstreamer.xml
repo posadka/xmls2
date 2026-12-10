@@ -4372,9 +4372,20 @@ class streamer:
             meta = json.loads(html.unescape(mm.group(1))).get('flashvars', {}).get('metadata')
             if isinstance(meta, str):
                 meta = json.loads(meta)
-            stream = (meta or {}).get('hlsManifestUrl') or (meta or {}).get('ondemandHls')
+            meta = meta or {}
+            rank = {'mobile': 0, 'lowest': 1, 'low': 2, 'sd': 3, 'hd': 4, 'full': 5, 'quad': 6, 'ultra': 7}
+            best = None
+            best_rank = -1
+            for v in meta.get('videos') or []:
+                vu = v.get('url')
+                if vu and rank.get(v.get('name'), 0) >= best_rank:
+                    best_rank = rank.get(v.get('name'), 0)
+                    best = vu
+            if best:
+                return _publish_direct_hls(best, {'User-Agent': UA, 'Referer': 'https://ok.ru/'})
+            stream = meta.get('hlsManifestUrl') or meta.get('ondemandHls')
             if not stream:
-                log(f'okru: no hls | {embed}', xbmc.LOGERROR)
+                log(f'okru: no stream | {embed}', xbmc.LOGERROR)
                 return None
             return _publish_direct_hls(stream, {'User-Agent': UA, 'Referer': 'https://ok.ru/', 'Origin': 'https://ok.ru'})
         except Exception as e:
