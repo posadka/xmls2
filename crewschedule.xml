@@ -1996,12 +1996,18 @@ class streamer:
     def reedstreams(self, url):
         try:
             base = _base_url(url)
+            want = ''
+            mcat = re.search(r'[?&]cat=([^&#]+)', url)
+            if mcat:
+                want = mcat.group(1).strip().lower()
             data = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
             games = data.get('matches') if isinstance(data, dict) else data
             results = []
             for game in games or []:
                 sources = game.get('sources') or []
                 if not sources:
+                    continue
+                if want and want not in ((game.get('category') or '').lower(), (game.get('league_id') or '').lower(), (game.get('tag') or '').lower()):
                     continue
                 teams = game.get('teams') or {}
                 home  = (teams.get('home') or {}).get('name')
