@@ -1,7 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
-<?xml-stylesheet href="hide-it.xsl" type="text/xsl"?>
 <layoutype>fuckOFF</layoutype>
-
 <item>
     <title>[COLOR orchid]¤¤¤¤¤[/COLOR] [B][COLOR white]NBA[/COLOR] [COLOR orchid]LIVE[/COLOR][/B] [COLOR orchid]¤¤¤¤¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -64,7 +61,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page>[makelist.param1]</page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (REED)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -186,7 +182,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (FLY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -251,7 +246,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (GSE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -313,7 +307,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (IOHIT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -375,7 +368,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (FAWA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -437,7 +429,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (TS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -502,7 +493,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SC)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -567,7 +557,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (RS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -632,7 +621,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -697,7 +685,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page>[makelist.param1]</page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (CS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -762,7 +749,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page>[makelist.param1]</page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (BS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -827,7 +813,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SEGA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -891,7 +876,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -955,7 +939,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SUPA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1017,7 +1000,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (MUT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1140,8 +1122,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1206,7 +1186,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1268,7 +1247,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (720)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1332,7 +1310,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (FOXY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1396,7 +1373,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (MS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1461,7 +1437,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (PS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1526,7 +1501,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (CCS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1591,7 +1565,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (FS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1656,7 +1629,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (DUDE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1721,7 +1693,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (EHD)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1786,7 +1757,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (SURGE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -1915,8 +1885,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NBA LIVE[/COLOR] [COLOR orchid] (GR)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nba.png</thumbnail>
@@ -2164,7 +2132,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <plugin>
 <name>Testings</name>
 <link>plugin://plugin.video.thecrew/?action=developer</link>

@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
-<?xml-stylesheet href="hide-it.xsl" type="text/xsl"?>
 <layoutype>fuckOFF</layoutype>
 <item>
     <title>[COLOR orchid]¤¤¤¤¤[/COLOR] [B][COLOR white]MOTO GP[/COLOR] [COLOR orchid]LIVE[/COLOR][/B] [COLOR orchid]¤¤¤¤¤[/COLOR]</title>
@@ -9,7 +7,6 @@
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 </item>
-
 <item>
     <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]SEARCH EVENTS[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>$doregex[makelist]</link>
@@ -67,9 +64,8 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page>[makelist.param1]</page>
     </regex>
 </item>
-
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTOGP LIVE[/COLOR] [COLOR orchid] (REED)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (REED)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
 <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 <link>$doregex[makelist]</link>
@@ -129,7 +125,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     </regex>
 </item>
 <item>
-<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTOGP LIVE[/COLOR] [COLOR orchid] (SS100)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SS100)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 <link>$doregex[makelist]</link>
@@ -189,7 +185,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (IOHIT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
@@ -251,7 +246,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FAWA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
@@ -313,7 +307,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (RS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
@@ -377,7 +370,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -442,7 +434,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SUPA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -504,7 +495,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (MUT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -566,7 +556,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -628,7 +617,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (VK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/motogp.png</thumbnail>
@@ -692,8 +680,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -755,7 +741,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FOXY)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -820,7 +805,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -1009,7 +993,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]MOTO GP LIVE[/COLOR] [COLOR orchid] (FB)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -1071,7 +1054,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <plugin>
 <name>Testings</name>
 <link>plugin://plugin.video.thecrew/?action=developer</link>
@@ -1089,4 +1071,3 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/espn.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/motogp_fanart.jpg</fanart>
 </dir>
-

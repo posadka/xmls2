@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes" ?> 
-<?xml-stylesheet href="hide-it.xsl" type="text/xsl"?>
 <layoutype>fuckOFF</layoutype>
 <item>
     <title>[COLOR orchid]¤¤¤¤¤[/COLOR] [B][COLOR white]GOLF[/COLOR] [COLOR orchid]LIVE[/COLOR][/B] [COLOR orchid]¤¤¤¤¤[/COLOR]</title>
@@ -63,7 +61,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page>[makelist.param1]</page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (REED)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/pga.png</thumbnail>
@@ -124,7 +121,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <page></page>
     </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (RS)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <link>$doregex[makelist]</link>
@@ -165,7 +161,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     <page></page>
   </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (PK)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -230,7 +225,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (SUPA)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -292,7 +286,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (MUT)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -354,7 +347,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (DL)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -416,7 +408,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (SF)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -478,7 +469,6 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <item>
 <title>[COLOR orchid]¤[/COLOR] [B][COLOR white]GOLF LIVE[/COLOR] [COLOR orchid] (DUDE)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
 <link>$doregex[makelist]</link>
@@ -543,10 +533,8 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 <page></page>
 </regex>
 </item>
-
 <plugin>
 <name>Testings</name>
 <link>plugin://plugin.video.thecrew/?action=developer</link>
 <thumbnail></thumbnail>
 </plugin>
-
