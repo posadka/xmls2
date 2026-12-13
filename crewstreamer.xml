@@ -1103,7 +1103,7 @@ class streamer:
                 u = self.rockystream(url)
             elif 'embedhd.pk' in url:
                 u = self.embedhd_pk(url)
-            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'crackstreams.gy', 'methstreams.gs', 'nbafire.net', 'nfl99.com']):
+            elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'crackstreams.gy', 'crackstreams.fi', 'methstreams.gs', 'nbafire.net', 'nfl99.com']):
                 u = self.methstreams(url)
             elif any(x in url for x in ['iframe.gs', 'yield.gs', 'yieldz.gs']):
                 u = self.iframe_gs(url)
