@@ -1111,7 +1111,7 @@ class streamer:
                 u = self.runid(url)
             elif 'gszone.top' in url:
                 u = self.gszone(url)
-            elif any(x in url for x in ['ovostreams.com', 'ovogoaal', 'ovogoal', 'ovo-gola', 'orbixa.top', 'tiplink', 'ovogoalz', 'ovo-goal', 'iframe.st', 'gozo']):
+            elif any(x in url for x in ['ovostreams.com', 'ovogoaal', 'ovogoal', 'ovo-gola', 'orbixa.top', 'tiplink', 'ovogoalz', 'ovo-goal', 'gozo']):
                 u = self.ovostreams(url)
             elif 'ovostream.net' in url:
                 u = self.ovostream_net(url)
