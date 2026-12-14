@@ -366,7 +366,7 @@ class streamer:
                 u = self.playoff(url)
             elif 'flyembed' in url:
                 u = self.flyembed(url)
-            elif any(x in url for x in ['embedhd', 'rockylive']):
+            elif any(x in url for x in ['embedhd', 'rockylive', 'rockyvideo']):
                 u = self.embedhd(url)
             elif 'sharkstreams' in url:
                 u = self.sharkstreams(url)
