@@ -1021,6 +1021,10 @@ class streamer:
                 u = self.sportzone(json.dumps([{'label': 'Nexa', 'url': url}]))
             elif '"sportsupa"' in url:
                 u = self.sportsupa(url)
+            elif 'pitsport' in url:
+                u = self.pitsport(url)
+            elif 'embdlol' in url:
+                u = self.embdlol(url)
             elif '"ppv": true' in url:
                 u = self.ppv(url)
             elif any(x in url for x in ['strmfree', 'streamfree.top']):
@@ -4899,6 +4903,49 @@ class streamer:
             return None
 
     @_guard
+    def pitsport(self, url):
+        try:
+            base = _base_url(url)
+            data = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
+            d = data.get('data') or {}
+            vids = d.get('videos') or ([d.get('video')] if d.get('video') else [])
+            embed = ''
+            for v in vids:
+                e = (v or {}).get('embedUrl') or ''
+                if 'embdlol' in e:
+                    embed = e
+                    break
+            if not embed and vids:
+                embed = (vids[0] or {}).get('embedUrl') or ''
+            if not embed:
+                log(f'pitsport: no embed url | {url}', xbmc.LOGERROR)
+                return None
+            return self.embdlol(embed)
+        except Exception as e:
+            _log_error('pitsport', url, e)
+            return None
+
+    def embdlol(self, url):
+        try:
+            host = _up(url).netloc
+            m = re.search(r'/embed/([0-9a-fA-F-]+)', url)
+            if not m:
+                log(f'embdlol: no watch id | {url}', xbmc.LOGERROR)
+                return None
+            wid = m.group(1)
+            origin = 'https://' + host
+            api = 'https://api.' + host + '/watch'
+            r = requests.post(api, json={'watchId': wid}, headers={'User-Agent': UA, 'Referer': url, 'Origin': origin, 'Content-Type': 'application/json'}, timeout=TIMEOUT)
+            j = r.json()
+            stream = (j.get('url') or '').strip()
+            if not stream:
+                log(f'embdlol: no stream url in watch response | {url}', xbmc.LOGERROR)
+                return None
+            return _publish_live_manifest(stream, {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}, 'embdlol')
+        except Exception as e:
+            _log_error('embdlol', url, e)
+            return None
+
     def ppv(self, url):
         try:
             feeds = [f for f in (json.loads(url).get('feeds') or []) if isinstance(f, dict) and f.get('url')]

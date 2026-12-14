@@ -420,6 +420,8 @@ class streamer:
                 u = self.topstreamer(url)
             elif any(x in url for x in ['strmfree', 'streamfree.top']):
                 u = self.strmfree(url)
+            elif 'pitsport' in url:
+                u = self.pitsport(url)
             elif 'ppv.st' in url:
                 u = self.ppv(url)
             elif 'streamed.pk' in url:
@@ -2258,6 +2260,63 @@ class streamer:
             return None
 
     @_guard
+    def pitsport(self, url):
+        try:
+            base = _base_url(url)
+            frag = url.partition('#')[2]
+            want = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            sport = (want.get('sport') or '').strip().lower()
+            groups = {
+                'nfl': ['nfl'],
+                'nba': ['nba'],
+                'mlb': ['mlb'],
+                'nhl': ['nhl'],
+                'soccer': ['bundesliga', 'laliga', 'ligue-1', 'premier-league', 'serie-a', 'carabao', 'uefa-', 'fa-cup', 'eredivisie', 'mls', 'liga', 'vuelta'],
+                'f1': ['formula-1', 'formula-2', 'formula-3', 'f1-academy', 'formula-e'],
+                'motogp': ['motogp', 'moto2', 'moto3'],
+                'nascar': ['nascar', 'arca-menards'],
+                'ufc': ['ufc'],
+                'mma': ['ufc'],
+                'tennis': ['tennis'],
+                'wwe': ['wrestling'],
+                'cricket': ['cricket'],
+                'racing': ['formula', 'moto', 'nascar', 'rally', 'le-mans', 'supercars', 'indycar', 'indynxt', 'dtm', 'super-gt', 'super-formula', 'superbike', 'endurance', 'speedway', 'porsche', 'imsa', 'worldsbk', 'supersport'],
+            }
+            keys = groups.get(sport)
+            data = requests.get(base + '/api/v1/live-now', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).json()
+            d = data.get('data') or {}
+            events = (d.get('live') or []) + (d.get('upcoming') or [])
+            now = time.time()
+            seen = set()
+            results = []
+            for ev in events:
+                if not ev.get('hasVideo'):
+                    continue
+                pid = ev.get('programId')
+                if not pid or pid in seen:
+                    continue
+                cslug = (ev.get('competitionSlug') or '').strip().lower()
+                footer = (ev.get('footer') or '').strip().lower()
+                if keys and not any(k in cslug or k in footer for k in keys):
+                    continue
+                title = html.unescape(ev.get('titleText') or '').strip()
+                if not title:
+                    continue
+                seen.add(pid)
+                league = html.unescape(ev.get('footer') or '').strip()
+                ts = ev.get('sessionStart') or 0
+                if ev.get('liveState') == 'live' or (ts and ts <= now):
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR dodgerblue]{league}[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    head = f'{league} {self._fmt_utc_ts(ts)}' if ts else league
+                    label = f'[COLOR dodgerblue]{head}[/COLOR] [COLOR orange]{title}[/COLOR]'
+                link = base + '/api/v1/programs/' + str(pid) + '/play'
+                results.append((link, label))
+            return results or None
+        except Exception as e:
+            _log_error('pitsport', url, e)
+            return None
+
     def ppv(self, url):
         try:
             base  = _base_url(url)
