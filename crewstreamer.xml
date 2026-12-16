@@ -1151,7 +1151,7 @@ class streamer:
                 u = self.footybite(url)
             elif 'kingdome' in url:
                 u = self.kingdome(url)
-            elif 'soccer-100.link' in url:
+            elif any(x in url for x in ['soccer-100.link', 'sportshaze.link']):
                 u = self.soccer100(url)
             elif any(x in url for x in ['resports.cfd', 'sportsframe.site', 'espn-room.cfd', 'limewatch.cfd', 'sportsever.cfd']):
                 u = self.sportsever(url)
@@ -3833,11 +3833,12 @@ class streamer:
     def soccer100(self, url):
         try:
             origin = _base_url(url)
+            host   = _up(url).netloc
             page   = requests.get(url, headers={'User-Agent': UA, 'Referer': origin + '/'}, timeout=TIMEOUT).text
             provs  = []
             for link, body in re.findall(r'<tr[^>]*class="[^"]*ss-streamer-row[^"]*"[^>]*onclick="window\.open\(\s*\'([^\']+)\'[^>]*>(.*?)</tr>', page, re.S):
                 link = html.unescape(link).strip()
-                if not link.startswith('http') or 'soccer-100' in link:
+                if not link.startswith('http') or host in link:
                     continue
                 if link in [p[0] for p in provs]:
                     continue
@@ -3850,7 +3851,7 @@ class streamer:
             if not provs:
                 for link in re.findall(r'window\.open\(\s*\'(https?://[^\']+)\'', page):
                     link = html.unescape(link).strip()
-                    if 'soccer-100' not in link and link not in [p[0] for p in provs]:
+                    if host not in link and link not in [p[0] for p in provs]:
                         provs.append((link, _up(link).netloc.split('.')[0]))
             if not provs:
                 log(f'soccer100: no provider links | {url}', xbmc.LOGERROR)

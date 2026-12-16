@@ -434,7 +434,7 @@ class streamer:
                 u = self.footybite(url)
             elif 'kingdome' in url:
                 u = self.kingdome(url)
-            elif 'soccer-100.link' in url:
+            elif any(x in url for x in ['soccer-100.link', 'sportshaze.link']):
                 u = self.soccer100(url)
             else:
                 log(f'resolve: no handler matched for {url}', xbmc.LOGWARNING)
