@@ -420,6 +420,8 @@ class streamer:
                 u = self.topstreamer(url)
             elif any(x in url for x in ['strmfree', 'streamfree.top']):
                 u = self.strmfree(url)
+            elif 'sportsframe' in url:
+                u = self.sportsframe(url)
             elif 'pitsport' in url:
                 u = self.pitsport(url)
             elif 'ppv.st' in url:
@@ -2315,6 +2317,45 @@ class streamer:
             return results or None
         except Exception as e:
             _log_error('pitsport', url, e)
+            return None
+
+    def sportsframe(self, url):
+        try:
+            base = _base_url(url)
+            frag = url.partition('#')[2]
+            want = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            sport = (want.get('sport') or '').strip().lower()
+            page = requests.get(base + '/', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            seen = set()
+            results = []
+            for block in re.split(r'(?=<div class="match-row")', page):
+                dm = re.search(r'<div class="match-row"[^>]*data-sport="([^"]*)"', block)
+                if not dm:
+                    continue
+                ds = dm.group(1).strip().lower()
+                if sport and ds != sport:
+                    continue
+                lm = re.search(r'<a href="([^"]+)"', block)
+                tm = re.search(r'<span class="match-title">([^<]+)</span>', block)
+                if not lm or not tm:
+                    continue
+                link = html.unescape(lm.group(1)).strip()
+                if 'sportsframe' not in link:
+                    link = urljoin(base + '/', link)
+                if link in seen:
+                    continue
+                seen.add(link)
+                title = html.unescape(tm.group(1)).strip()
+                wm = re.search(r'([A-Z][a-z]+ \d{1,2}, \d{4}\s*,\s*\d{1,2}:\d{2} [AP]M)', block)
+                when = wm.group(1).strip() if wm else ''
+                if when:
+                    label = f'[COLOR dodgerblue]{when}[/COLOR] [COLOR orange]{title}[/COLOR]'
+                else:
+                    label = f'[COLOR orange]{title}[/COLOR]'
+                results.append((link, label))
+            return results or None
+        except Exception as e:
+            _log_error('sportsframe', url, e)
             return None
 
     def ppv(self, url):
