@@ -1692,11 +1692,13 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         ]]></listrepeat>
         <expres><![CDATA[#$pyFunction
 def GetLSProData(page_data,Cookie_Jar,m,url = ''):
-    import requests
+    import requests, re
     UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
     import time
     try:
-        page_data = requests.get('https://rockylive.st/api/events.php?limit=1000', headers={'User-Agent': UA}, timeout=10).json()
+        bp  = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/ehd.xml', timeout=10).text
+        api = re.findall('"([^"]*)', bp)[0]
+        page_data = requests.get(api, headers={'User-Agent': UA}, timeout=10).json()
     except Exception:
         return None
     results = []
@@ -1779,11 +1781,16 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     except ImportError:
         from urlparse import urljoin
     UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
-    site = 'https://streamcenter.st/game-cards/embed'
+    try:
+        bp   = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streame.xml', timeout=10).text
+        site = re.findall('"([^"]*)', bp)[0]
+    except Exception:
+        return None
+    root = re.match(r'https?://[^/]+', site).group(0)
     try:
         headers = {
             'User-Agent': UA,
-            'Referer': 'https://streamcenter.st/',
+            'Referer': root + '/',
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         }
         resp = requests.get(site, headers=headers, timeout=10)
@@ -1794,10 +1801,10 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     results = []
     for game in games:
         status_match = re.search(r'(?is)<span[^>]*\bclass=["\']([^"\']*\bgame-card-status\b[^"\']*)["\'][^>]*>\s*(.*?)\s*</span>', game)
-        title_match = re.search(r'(?is)<h3[^>]*\baria-label=["\']([^"\']*)["\']', game)
+        title_match = re.search(r'(?is)<h3[^>]*>\s*(.*?)\s*</h3>', game)
         if not title_match:
             continue
-        name = html.unescape(title_match.group(1)).strip()
+        name = html.unescape(re.sub(r'<[^>]+>', ' ', title_match.group(1))).strip()
         name = re.sub(r'\s+', ' ', name)
         is_live = bool(status_match) and 'game-card-status-live' in status_match.group(1).lower()
         title = '[COLOR orange]%s[/COLOR]' % name
@@ -1882,7 +1889,11 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     import re, requests, html
     from urllib.parse import urljoin
     UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
-    base = 'https://streameast.cool'
+    try:
+        bp   = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streameast.xml', timeout=10).text
+        base = re.findall('"([^"]*)', bp)[0].rstrip('/')
+    except Exception:
+        return None
     try:
         page_data = requests.get(base + '/', headers={'User-Agent': UA}, timeout=10).text
     except Exception:
