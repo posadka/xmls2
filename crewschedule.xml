@@ -321,7 +321,7 @@ def _et_to_utc(dt):
 
 def _guard(func):
     def wrapper(self, url):
-        if control.infoLabel('Container.PluginName') != 'plugin.video.thecrew' and not _is_xbox():
+        if control.infoLabel('Container.PluginName') != 'plugin.video.thecrew':
             return None
         return func(self, url)
     wrapper.__name__ = func.__name__
@@ -840,7 +840,7 @@ class streamer:
                     except Exception:
                         pass
                 name = html.unescape(name).strip()
-                results.append((urljoin(base, href), self._label('' if _is_xbox() else timestr.strip(), name)))
+                results.append((urljoin(base, href), self._label(timestr.strip(), name)))
             return results or None
         except Exception as e:
             _log_error('roxiestreams', url, e)
@@ -1049,12 +1049,12 @@ class streamer:
                 teams    = html.unescape(tm.group(1)).strip()
                 time_str = ''
                 tsm = re.search(r'(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2})\s*ET', inner)
-                if tsm and not _is_xbox():
+                if tsm:
                     try:
                         time_str = datetime.strptime(tsm.group(1), '%Y-%m-%d %H:%M').strftime('%I:%M %p ET').lstrip('0')
                     except Exception:
                         time_str = tsm.group(1) + ' ET'
-                title = f'[COLOR orange]{teams}[/COLOR] [COLOR dodgerblue]{time_str}[/COLOR]'.strip() if time_str else f'[COLOR orange]{teams}[/COLOR]'
+                title = f'[COLOR orange]{teams}[/COLOR] [COLOR dodgerblue]{time_str}[/COLOR]'.strip()
                 results.append((full_url, title))
             return results or None
         except Exception as e:
@@ -1327,16 +1327,12 @@ class streamer:
                 dt_str = dt_str.strip()
                 category = html.unescape(category).strip()
                 name = html.unescape(name).strip()
-                if _is_xbox():
-                    time_str = ''
-                else:
-                    try:
-                        dt = datetime.strptime(dt_str, '%Y-%m-%d %H:%M:%S')
-                        time_str = dt.strftime('%I:%M %p').lstrip('0')
-                    except Exception:
-                        time_str = dt_str
-                cat_time = f'{category} {time_str} ET' if time_str else category
-                label = f'[COLOR dodgerblue]{cat_time}[/COLOR] [COLOR orange]{name}[/COLOR]'
+                try:
+                    dt = datetime.strptime(dt_str, '%Y-%m-%d %H:%M:%S')
+                    time_str = dt.strftime('%I:%M %p').lstrip('0')
+                except Exception:
+                    time_str = dt_str
+                label = f'[COLOR dodgerblue]{category} {time_str} ET[/COLOR] [COLOR orange]{name}[/COLOR]'
                 results.append((urljoin(base, player_url), label))
             return results or None
         except Exception as e:
@@ -1775,10 +1771,7 @@ class streamer:
                 r'(?s)<article[^>]*>.*?<h4 class="entry-title[^"]*"><a href="([^"]+)">([^<]+)</a></h4>'
                 r'.*?<span class="mg-blog-date">.*?<a [^>]*>\s*([^<]+?)\s*</a>'
             )
-            try:
-                today = datetime.now().strftime('%B %d, %Y').replace(' 0', ' ')
-            except Exception:
-                today = ''
+            today     = datetime.now().strftime('%B %d, %Y').replace(' 0', ' ')
             first_url = url.split('/page/')[0].rstrip('/') + '/'
             page_data = requests.get(first_url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             matches   = re.findall(pattern, page_data)
