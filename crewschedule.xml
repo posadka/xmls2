@@ -1571,10 +1571,14 @@ class streamer:
                         dt = _to_local(datetime.strptime(ts, '%Y-%m-%dT%H:%M:%S+00:00').replace(tzinfo=timezone.utc))
                     except Exception:
                         continue
-                    if dt.date() < today:
+                    try:
+                        d = dt.date()
+                    except Exception:
+                        d = None
+                    if d is not None and d < today:
                         stop = True
                         break
-                    if dt.date() > today:
+                    if d is not None and d > today:
                         continue
                     title = html.unescape(title).strip()
                     results.append((post_url, self._label('', title)))
