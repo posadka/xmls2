@@ -19,29 +19,7 @@ import time
 import random
 import math
 import html
-from datetime import datetime, timedelta
-try:
-    from datetime import timezone
-    datetime(1970, 1, 1, tzinfo=timezone.utc)
-except Exception:
-    try:
-        from datetime import tzinfo as _TZBase
-        class _FixedTZ(_TZBase):
-            def __init__(self, offset=timedelta(0)):
-                self._offset = offset
-            def utcoffset(self, dt):
-                return self._offset
-            def tzname(self, dt):
-                return 'UTC'
-            def dst(self, dt):
-                return timedelta(0)
-        class timezone(object):
-            utc = None
-            def __new__(cls, offset):
-                return _FixedTZ(offset)
-        timezone.utc = _FixedTZ(timedelta(0))
-    except Exception:
-        timezone = None
+from datetime import datetime, timedelta, timezone
 
 import requests
 import urllib3
@@ -52,11 +30,11 @@ import xbmcgui
 try:
     from Cryptodome.Cipher import AES
     from Cryptodome.Util import Counter
-except ImportError:
+except Exception:
     try:
         from Crypto.Cipher import AES
         from Crypto.Util import Counter
-    except ImportError:
+    except Exception:
         AES = None
         Counter = None
 
@@ -293,10 +271,7 @@ class _NoTime(object):
         raise ValueError('no time on xbox')
 
 
-try:
-    _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-except Exception:
-    _EPOCH = None
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def _to_local(dt_utc):

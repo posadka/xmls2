@@ -25,11 +25,11 @@ import xbmcvfs
 try:
     from Cryptodome.Cipher import AES,ChaCha20_Poly1305
     from Cryptodome.Util import Counter
-except ImportError:
+except Exception:
     try:
         from Crypto.Cipher import AES,ChaCha20_Poly1305
         from Crypto.Util import Counter
-    except ImportError:
+    except Exception:
         AES = None
         ChaCha20_Poly1305 = None
         Counter = None
