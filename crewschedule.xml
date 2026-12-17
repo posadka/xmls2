@@ -19,7 +19,29 @@ import time
 import random
 import math
 import html
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+try:
+    from datetime import timezone
+    datetime(1970, 1, 1, tzinfo=timezone.utc)
+except Exception:
+    try:
+        from datetime import tzinfo as _TZBase
+        class _FixedTZ(_TZBase):
+            def __init__(self, offset=timedelta(0)):
+                self._offset = offset
+            def utcoffset(self, dt):
+                return self._offset
+            def tzname(self, dt):
+                return 'UTC'
+            def dst(self, dt):
+                return timedelta(0)
+        class timezone(object):
+            utc = None
+            def __new__(cls, offset):
+                return _FixedTZ(offset)
+        timezone.utc = _FixedTZ(timedelta(0))
+    except Exception:
+        timezone = None
 
 import requests
 import urllib3
@@ -271,7 +293,10 @@ class _NoTime(object):
         raise ValueError('no time on xbox')
 
 
-_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+try:
+    _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+except Exception:
+    _EPOCH = None
 
 
 def _to_local(dt_utc):
@@ -840,7 +865,7 @@ class streamer:
                     except Exception:
                         pass
                 name = html.unescape(name).strip()
-                results.append((urljoin(base, href), self._label(timestr.strip(), name)))
+                results.append((urljoin(base, href), self._label('' if _is_xbox() else timestr.strip(), name)))
             return results or None
         except Exception as e:
             _log_error('roxiestreams', url, e)
@@ -1049,12 +1074,12 @@ class streamer:
                 teams    = html.unescape(tm.group(1)).strip()
                 time_str = ''
                 tsm = re.search(r'(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2})\s*ET', inner)
-                if tsm:
+                if tsm and not _is_xbox():
                     try:
                         time_str = datetime.strptime(tsm.group(1), '%Y-%m-%d %H:%M').strftime('%I:%M %p ET').lstrip('0')
                     except Exception:
                         time_str = tsm.group(1) + ' ET'
-                title = f'[COLOR orange]{teams}[/COLOR] [COLOR dodgerblue]{time_str}[/COLOR]'.strip()
+                title = f'[COLOR orange]{teams}[/COLOR] [COLOR dodgerblue]{time_str}[/COLOR]'.strip() if time_str else f'[COLOR orange]{teams}[/COLOR]'
                 results.append((full_url, title))
             return results or None
         except Exception as e:
@@ -1327,12 +1352,16 @@ class streamer:
                 dt_str = dt_str.strip()
                 category = html.unescape(category).strip()
                 name = html.unescape(name).strip()
-                try:
-                    dt = datetime.strptime(dt_str, '%Y-%m-%d %H:%M:%S')
-                    time_str = dt.strftime('%I:%M %p').lstrip('0')
-                except Exception:
-                    time_str = dt_str
-                label = f'[COLOR dodgerblue]{category} {time_str} ET[/COLOR] [COLOR orange]{name}[/COLOR]'
+                if _is_xbox():
+                    time_str = ''
+                else:
+                    try:
+                        dt = datetime.strptime(dt_str, '%Y-%m-%d %H:%M:%S')
+                        time_str = dt.strftime('%I:%M %p').lstrip('0')
+                    except Exception:
+                        time_str = dt_str
+                cat_time = f'{category} {time_str} ET' if time_str else category
+                label = f'[COLOR dodgerblue]{cat_time}[/COLOR] [COLOR orange]{name}[/COLOR]'
                 results.append((urljoin(base, player_url), label))
             return results or None
         except Exception as e:
@@ -1771,7 +1800,10 @@ class streamer:
                 r'(?s)<article[^>]*>.*?<h4 class="entry-title[^"]*"><a href="([^"]+)">([^<]+)</a></h4>'
                 r'.*?<span class="mg-blog-date">.*?<a [^>]*>\s*([^<]+?)\s*</a>'
             )
-            today     = datetime.now().strftime('%B %d, %Y').replace(' 0', ' ')
+            try:
+                today = datetime.now().strftime('%B %d, %Y').replace(' 0', ' ')
+            except Exception:
+                today = ''
             first_url = url.split('/page/')[0].rstrip('/') + '/'
             page_data = requests.get(first_url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             matches   = re.findall(pattern, page_data)
