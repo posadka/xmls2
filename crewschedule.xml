@@ -422,6 +422,8 @@ class streamer:
                 u = self.strmfree(url)
             elif 'sportsframe' in url:
                 u = self.sportsframe(url)
+            elif 'sportssix' in url:
+                u = self.sportssix(url)
             elif 'pitsport' in url:
                 u = self.pitsport(url)
             elif 'ppv.st' in url:
@@ -2368,6 +2370,47 @@ class streamer:
         except Exception as e:
             _log_error('sportsframe', url, e)
             return None
+
+    @_guard
+    def sportssix(self, url):
+        try:
+            base = _base_url(url)
+            frag = url.partition('#')[2]
+            want = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            sport = (want.get('sport') or '').strip().lower()
+            page = requests.get(base + '/', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            seen = set()
+            results = []
+            for m in re.finditer(r'<a\b([^>]*\bss-match-row\b[^>]*)>(.*?)</a>', page, re.S):
+                attrs, block = m.group(1), m.group(2)
+                hm = re.search(r'href="([^"]+)"', attrs)
+                if not hm:
+                    continue
+                href = html.unescape(hm.group(1)).strip()
+                um = re.search(r'/(\d+)/stream/([a-z0-9]+)/\d+/([a-z0-9-]+)', href, re.I)
+                if not um:
+                    continue
+                ds = um.group(2).lower()
+                if sport and ds != sport:
+                    continue
+                if not href.startswith('http'):
+                    href = urljoin(base + '/', href)
+                if href in seen:
+                    continue
+                seen.add(href)
+                parts = re.split(r'-(?:at|vs)-', um.group(3), 1)
+                parts = [' '.join(w.capitalize() for w in p.split('-')) for p in parts]
+                title = ' vs '.join(parts)
+                if 'ss-live-badge' in block:
+                    label = '[COLOR red]LIVE[/COLOR] [COLOR orange]' + title + '[/COLOR]'
+                else:
+                    label = '[COLOR orange]' + title + '[/COLOR]'
+                results.append((href, label))
+            return results or None
+        except Exception as e:
+            _log_error('sportssix', url, e)
+            return None
+
 
     def ppv(self, url):
         try:

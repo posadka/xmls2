@@ -1093,8 +1093,10 @@ class streamer:
                 u = self.crackstreams(url)
             elif 'crackstreams.st' in url:
                 u = self.crackstreamsst(url)
-            elif any(x in url for x in ['embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'embedsports.me', 'sportsframe.me']):
+            elif any(x in url for x in ['embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'embedsports.me', 'sportsframe.me', 'tiktokcdn-eu']):
                 u = self.embedsports(url)
+            elif any(x in url for x in ['zkotaa', 'embedca.st']):
+                u = self.embedca(url)
             elif 'rockyembed.st' in url:
                 u = self.rockyembed(url)
             elif 'embed.st' in url:
@@ -1155,7 +1157,7 @@ class streamer:
                 u = self.soccer100(url)
             elif any(x in url for x in ['resports.cfd', 'sportsframe.site', 'espn-room.cfd', 'limewatch.cfd', 'sportsever.cfd']):
                 u = self.sportsever(url)
-            elif any(x in url for x in ['wildgames.bz', 'nonstopservice.org']):
+            elif any(x in url for x in ['wildgames.bz', 'nonstopservice.org', 'sportssix.info']):
                 u = self.wildgames(url)
             elif getattr(self, '_chasing', False):
                 self._unrouted = True
@@ -2707,7 +2709,7 @@ class streamer:
         try:
             if any(h in url for h in ('embedsports.me', 'sportsframe.me')):
                 return self._embedsports_vimpl(url)
-            if not any(h in url for h in ('embedsports.top', 'pooembed', 'embedindia', 'taifood-blog')):
+            if not any(h in url for h in ('embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu')):
                 page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
                 m = re.search(r'<iframe[^>]+src=["\']([^"\']*(?:embedsports\.top|pooembed)[^"\']+)', page_data, re.I)
                 if not m:
@@ -2735,7 +2737,7 @@ class streamer:
                 return bytes([tag]) + _varint(len(value)) + value
 
             segments = url.rstrip('/').split('/')
-            SINGLE_PATH_HOSTS = ('pooembed', 'embedindia', 'taifood-blog')
+            SINGLE_PATH_HOSTS = ('pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu')
             if any(h in host for h in SINGLE_PATH_HOSTS):
                 path    = '/'.join(segments[4:])
                 payload = _field(1, path.encode())
@@ -3923,6 +3925,34 @@ class streamer:
             return _publish_live_manifest(stream, headers, 'sportsever', session=sess)
         except Exception as e:
             _log_error('sportsever', url, e)
+            return None
+
+    @_guard
+    def embedca(self, url):
+        try:
+            sess = requests.Session()
+            ad_hosts = ('lijit', 'sharethis', 'tynt', 'pxdrop', 'histats', 'dtscout', 'crwdcntrl', 'amung', 'mrktmtrcs', 'doubleclick', 'adsystem', 'googletag', 'adexchangeclear', 'usrpubtrk', 'controlslaverystuffing', 'adsco.re', 'cdn4ads')
+            cur = url
+            ref = _base_url(url) + '/'
+            for _ in range(6):
+                page = sess.get(cur, headers={'User-Agent': UA, 'Referer': ref, 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'}, timeout=TIMEOUT, verify=False).text
+                nxt = None
+                for im in re.finditer(r'<iframe[^>]+src=["\']([^"\']+)["\']', page, re.I):
+                    src = html.unescape(im.group(1)).strip()
+                    if not src or src.startswith('javascript:') or src.startswith('about:') or any(a in src.lower() for a in ad_hosts):
+                        continue
+                    nxt = ('https:' + src) if src.startswith('//') else urljoin(cur, src)
+                    break
+                if not nxt:
+                    log(f'embedca: no content iframe | {cur}', xbmc.LOGERROR)
+                    return None
+                if 'tiktokcdn-eu' in nxt or 'common-sign' in nxt:
+                    return self.embedsports(nxt)
+                ref, cur = cur, nxt
+            log(f'embedca: chain not resolved | {url}', xbmc.LOGERROR)
+            return None
+        except Exception as e:
+            _log_error('embedca', url, e)
             return None
 
     @_guard
