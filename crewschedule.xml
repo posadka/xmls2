@@ -332,7 +332,7 @@ class streamer:
 
     def resolve(self, url):
         try:
-            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']):
+            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams.pk']):
                 u = self.daddylive(url)
             elif 'reedstreams' in url:
                 u = self.reedstreams(url)
@@ -398,7 +398,7 @@ class streamer:
                 u = self.fsportshd(url)
             elif any(x in url for x in ['sportssonline', 'sportsonline']):
                 u = self.sportssonline(url)
-            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.is', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
+            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.is', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad', 'streamseast.team']):
                 u = self.givemereddit(url)
             elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'crackstreams.gy', 'crackstreams.fi', 'methstreams.gs', 'nbafire.net', 'nfl99.com']):
                 u = self.methstreams(url)
@@ -571,7 +571,7 @@ class streamer:
                 if href.startswith('http'):
                     event_url = href
                 else:
-                    event_url = 'https://foxje.st/event/' + href.rsplit('/', 1)[-1]
+                    event_url = 'https://ftrnd.st/event/' + href.rsplit('/', 1)[-1]
                 if any(x in status_cls for x in ('tf-evlive', 'is-live', 'tf-live')) or '>LIVE<' in block.upper():
                     label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
                 else:
@@ -818,6 +818,13 @@ class streamer:
                     title, time_str = text, ''
                 full_url = urljoin(base, href)
                 results.append((full_url, self._label(time_str, title)))
+            if not results:
+                for href, title, status in re.findall(
+                    r'(?s)<a class="tv4-match" href="([^"]+)">([^<]+)</a>.*?<span class="tv4-status[^"]*">\s*(.*?)\s*</span>',
+                    page_data
+                ):
+                    time_str = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', status)).split())
+                    results.append((urljoin(base, html.unescape(href).strip()), self._label(time_str, html.unescape(title).strip())))
             return results or None
         except Exception as e:
             _log_error('buffstreams', url, e)
@@ -891,6 +898,42 @@ class streamer:
                     name = html.unescape(label).encode('ascii', 'ignore').decode('ascii').strip()
                     when = d_m.group(1)
                     results.append((urljoin(base, href), self._label(when, name)))
+            if not results:
+                cards = re.findall(r'(?s)<a\s+([^>]*\bclass="gm\b[^"]*"[^>]*)>(.*?)</a>', page_data)
+                if cards and not any('/match/' in a for a, _ in cards):
+                    cats = []
+                    for a, _ in cards:
+                        c_m = re.search(r'href="(/[a-z0-9-]+)"', a)
+                        if c_m and c_m.group(1) not in cats:
+                            cats.append(c_m.group(1))
+                    cards = []
+                    for cat in cats[:12]:
+                        try:
+                            cards += re.findall(r'(?s)<a\s+([^>]*\bclass="gm\b[^"]*"[^>]*)>(.*?)</a>', requests.get(urljoin(base, cat), headers={'User-Agent': UA}, timeout=TIMEOUT).text)
+                        except Exception:
+                            continue
+                seen = set()
+                for attrs, block in cards:
+                    href_m = re.search(r'href="([^"]*/match/[^"]+)"', attrs)
+                    if not href_m or href_m.group(1) in seen:
+                        continue
+                    seen.add(href_m.group(1))
+                    teams = re.findall(r'(?s)<span class="tm [^"]*">.*?<b>([^<]+)</b>', block)
+                    if len(teams) >= 2:
+                        name = f'{html.unescape(teams[0]).strip()} vs {html.unescape(teams[1]).strip()}'
+                    else:
+                        info_m = re.search(r'(?s)<span class="info">\s*<b>([^<]+)</b>', block)
+                        if not info_m:
+                            continue
+                        name = html.unescape(info_m.group(1)).strip()
+                    lg_m = re.search(r'<span class="lb">([^<]+)</span>', block)
+                    lg   = html.unescape(lg_m.group(1)).strip() if lg_m else ''
+                    ts_m = re.search(r'data-ts="(\d+)"', attrs)
+                    if re.search(r'class="gm\b[^"]*\bis-live\b', attrs):
+                        status = 'LIVE'
+                    else:
+                        status = self._fmt_utc_ts(ts_m.group(1)) if ts_m else ''
+                    results.append((urljoin(base, html.unescape(href_m.group(1))), self._label(f'{lg} {status}'.strip(), name)))
             return results or None
         except Exception as e:
             _log_error('givemereddit', url, e)

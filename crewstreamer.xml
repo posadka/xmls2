@@ -998,9 +998,9 @@ class streamer:
                 u = self.reedstreams(url)
             elif 'ok.ru/videoembed' in url or 'ok.ru/video/' in url:
                 u = self._okru(url)
-            elif '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and 'watch.php' in url):
+            elif '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams.pk']) and 'watch.php' in url):
                 u = self.daddylive(url)
-            elif any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and re.search(r'/stream-\d+\.php', url):
+            elif any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams.pk']) and re.search(r'/stream-\d+\.php', url):
                 cid = re.search(r'/stream-(\d+)\.php', url).group(1)
                 u = self.daddylive(json.dumps({'daddylive': True, 'base': _dl_origin(url) + '/', 'channels': [{'name': 'Channel ' + cid, 'id': cid}]}))
             elif 'watchprowrestling' in url:
@@ -1085,7 +1085,7 @@ class streamer:
                 u = self.streamcenter(url)
             elif any(x in url for x in ['istreameast.app', 'thestreameast.top', 'streameast.cool', 'sportsurge']):
                 u = self.streameast(url)
-            elif any(x in url for x in ['streameast.vg', 'foxxy.st', 'foxiy.st', 'foxje.st', 'fxtrend']):
+            elif any(x in url for x in ['streameast.vg', 'foxxy.st', 'foxiy.st', 'foxje.st', 'fxtrend', 'ftrnd.st']):
                 u = self.streameast_vg(url)
             elif any(x in url for x in ['buffstreams', 'ibuffstreams']):
                 u = self.buffstreams(url)
@@ -1121,7 +1121,7 @@ class streamer:
                 u = self.ovostreams(url)
             elif 'ovostream.net' in url:
                 u = self.ovostream_net(url)
-            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
+            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad', 'streamseast.team']):
                 u = self.givemereddit(url)
             elif any(x in url for x in ['xyzstreams.st/nfl-', 'xyzstreams.st/247.html', 'xyzstreams.space/nfl-', 'xyzstreams.space/247.html']):
                 u = self.xyzstreams_nfl(url)
@@ -1129,7 +1129,7 @@ class streamer:
                 u = self.xyzstreams(url)
             elif 'topstreamer.site' in url:
                 u = self.topstreamer(url)
-            elif any(x in url for x in ['trendy48.site', 'trendy48.online', 'trend48.st']):
+            elif any(x in url for x in ['trendy48.site', 'trendy48.online', 'trend48.st', 'trengdft.st']):
                 u = self.trendy48(url)
             elif 'streamed.pk' in url:
                 u = self.streamed(url)
@@ -1253,7 +1253,7 @@ class streamer:
     def givemereddit(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            m = re.search(r'(?is)iframe\s+class="embed-responsive-item"\s+src="([^"]+)"', page_data)
+            m = re.search(r'(?is)iframe\s+class="embed-responsive-item"\s+src="([^"]+)"', page_data) or re.search(r'(?is)<iframe\s+id="player"[^>]*?\ssrc="([^"]+)"', page_data)
             if not m:
                 log(f'givemereddit: no iframe found | {url}', xbmc.LOGERROR)
                 return None
@@ -1271,6 +1271,11 @@ class streamer:
                 iframe_html
             )
             if not m:
+                rev = re.search(r'STREAM_URL\s*=\s*atob\("([A-Za-z0-9+/=]+)"\)\.split\(\'\'\)\.reverse\(\)\.join\(\'\'\)', iframe_html)
+                if rev:
+                    src = base64.b64decode(rev.group(1)).decode('utf-8', 'ignore')[::-1].strip()
+                    if src.startswith('http'):
+                        return f'{src}|Referer={referer}&Origin={origin}&User-Agent={UA}&Accept=application/x-mpegURL,*/*'
                 direct = re.search(r'src:\s*["\']([^"\']+\.m3u8[^"\']*)["\']', iframe_html)
                 if direct:
                     src = direct.group(1).replace('\\/', '/')
@@ -1429,7 +1434,7 @@ class streamer:
             if choice == -1:
                 return None
             feed_url = sr_feeds[choice][0]
-            if any(h in feed_url for h in ('trendy48.site', 'gistero.st')):
+            if any(h in feed_url for h in ('trendy48.site', 'gistero.st', 'trengdft.st')):
                 return self.trendy48(feed_url, url)
             return self.resolve(feed_url)
         except Exception as e:
@@ -2551,7 +2556,7 @@ class streamer:
             elif 'embedhd.pk' in iframe1:
                 return self.embedhd_pk(iframe1)
 
-            dl_m = re.search(r'(?:thedaddy\.(?:pk|li)|dlive\.sx)/stream/stream-(\d+)\.php', iframe1)
+            dl_m = re.search(r'(?:thedaddy\.(?:pk|li)|dlstreams\.pk|dlive\.sx)/stream/stream-(\d+)\.php', iframe1)
             if dl_m:
                 return self.daddylive(json.dumps({'daddylive': True, 'base': _dl_origin(iframe1) + '/', 'channels': [{'name': 'Channel ' + dl_m.group(1), 'id': dl_m.group(1)}]}))
 
@@ -3284,19 +3289,23 @@ class streamer:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             key_m     = re.search(r'var _k="([^"]+)"', page_data)
             raw_m     = re.search(r'var _raw="([^"]+)"', page_data)
-            if not key_m or not raw_m:
-                log(f'crackstreams: no key/raw match | {url}', xbmc.LOGERROR)
-                return None
-            key   = key_m.group(1)
-            raw   = raw_m.group(1)
-            d     = base64.b64decode(raw).decode()
-            xd    = xor_decode(d, key)
-            mid   = len(xd) // 2
-            j     = base64.b64decode(base64.b64encode(xd[:mid].encode())).decode() + \
-                    base64.b64decode(base64.b64encode(xd[mid:].encode())).decode()
-            final = xor_decode(j, key)
-
-            embed_url  = _base_url(url) + final
+            if key_m and raw_m:
+                key   = key_m.group(1)
+                raw   = raw_m.group(1)
+                d     = base64.b64decode(raw).decode()
+                xd    = xor_decode(d, key)
+                mid   = len(xd) // 2
+                j     = base64.b64decode(base64.b64encode(xd[:mid].encode())).decode() + \
+                        base64.b64decode(base64.b64encode(xd[mid:].encode())).decode()
+                final = xor_decode(j, key)
+                embed_url = _base_url(url) + final
+            else:
+                src_m = re.search(r'const\s+SOURCES\s*=\s*(\[[^\]]*\])', page_data)
+                srcs  = [x.strip() for x in (json.loads(src_m.group(1)) if src_m else []) if isinstance(x, str) and x.strip()]
+                if not srcs:
+                    log(f'crackstreams: no key/raw or sources match | {url}', xbmc.LOGERROR)
+                    return None
+                embed_url = urljoin(url, html.unescape(srcs[0]))
             embed_html = requests.get(
                 embed_url,
                 headers={'User-Agent': UA, 'Referer': url},
@@ -3345,7 +3354,7 @@ class streamer:
     def crackstreamsst(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
-            feeds = re.findall(r'<a[^>]+href="(https://(?:foxiy|foxje)\.st/[^"]+/main/(\d+))"', page_data)
+            feeds = re.findall(r'<a[^>]+href="(https://(?:foxiy|foxje|ftrnd)\.st/[^"]+/main/(\d+))"', page_data)
             if not feeds:
                 log(f'crackstreamsst: no foxiy feeds | {url}', xbmc.LOGERROR)
                 return None
