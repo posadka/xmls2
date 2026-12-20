@@ -244,7 +244,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 </regex>
 </item>
 <item>
-<title>[COLOR springgreen]¤[/COLOR] [B][COLOR white]NHL LIVE[/COLOR] [COLOR springgreen] (SS6)[/COLOR][/B] [COLOR springgreen]¤[/COLOR]</title>
+<title>[COLOR orchid]¤[/COLOR] [B][COLOR white]NHL LIVE[/COLOR] [COLOR orchid] (SS6)[/COLOR][/B] [COLOR orchid]¤[/COLOR]</title>
     <thumbnail>special://home/addons/script.thecrew.artwork/resources/media/thecrew/nhl.png</thumbnail>
     <fanart>special://home/addons/script.thecrew.artwork/resources/fanart/nhl_fanart.jpg</fanart>
 <link>$doregex[makelist]</link>
@@ -274,7 +274,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     from resources.lib.modules import client
     import xbmc, xbmcgui, threading
     pDialog = xbmcgui.DialogProgress()
-    pDialog.create('[B][COLOR springgreen]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
+    pDialog.create('[B][COLOR orchid]THE CREW SPORTS[/COLOR][/B]', 'The Crew Is Loading Your Event Please Wait....')
     result = [None]
     done = [False]
     def fetch():
