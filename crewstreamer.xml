@@ -1045,7 +1045,7 @@ class streamer:
                 u = self.epicmartial(url)
             elif 'castweb' in url:
                 u = self.epicmartial(url)
-            elif 'volokit' in url:
+            elif any(x in url for x in ['volokit', '1stream.ws']):
                 u = self.volokit(url)
             elif 'playoffsstream' in url:
                 u = self.playoff(url)
@@ -1101,7 +1101,7 @@ class streamer:
                 u = self.rockyembed(url)
             elif 'embed.st' in url:
                 u = self.embed_st(url)
-            elif any(x in url for x in ['sportssonline', 'sportsonline','sportsonlline', 'sportsoonline', 'sporrtsonline']):
+            elif any(x in url for x in ['sportssonline', 'sportsonline','sportsonlline', 'sportsoonline', 'sporrtsonline', 'sportsonliinne']):
                 u = self.sportsonline(url)
             elif any(x in url for x in ['fsportshd', 'embedhd.st', 'fsportsshd']):
                 u = self.embedhd_st(url)
@@ -1654,7 +1654,7 @@ class streamer:
     @_guard
     def _volokit_cx(self, url, page_data):
         try:
-            cx = re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data)
+            cx = re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data) or re.search(r'<iframe[^>]+src="([^"]*/new-stream-embed/\d+)"', page_data)
             base_embed = html.unescape(cx.group(1)) if cx else ''
             servers = re.findall(r'changeStream\((\d+)\)[^>]*>\s*([^<]+?)\s*<', page_data)
             if not servers and base_embed:
@@ -3069,7 +3069,7 @@ class streamer:
             servers = re.findall(
                 r'(?s)id="stream-btn-(\d+)"[^>]*>\s*([^<]+?)\s*</div>',
                 page_data
-            )
+            ) or re.findall(r'(?s)id="stream-btn-(\d+)"[^>]*>.*?<span>\s*([^<]+?)\s*</span>', page_data)
             tmpl = re.search(
                 r"document\.getElementById\('cx-iframe'\)\.src\s*=\s*'([^']+)'\s*\+\s*streamId(?:\s*\+\s*'([^']*)')?",
                 page_data
@@ -4741,10 +4741,15 @@ class streamer:
             v3_url = urljoin(origin + '/', 'new-stream-embed/v3.php?ch=' + quote_plus(ch))
             page   = requests.get(v3_url, headers={'User-Agent': UA, 'Referer': origin + '/new-stream-embed/'}, timeout=TIMEOUT).text
             m = re.search(r'(?:var|let|const)\s+API\s*=\s*["\']([^"\']+)["\']', page)
-            if not m:
+            sm = None if m else re.search(r"src\s*=\s*'(https?://[^']+/)'\s*\+\s*ch\s*\+\s*'\?'", page)
+            if not m and not sm:
                 log(f'kingdome: no API host in embed | {v3_url}', xbmc.LOGERROR)
                 return None
-            playlist = m.group(1).rstrip('/') + '/' + quote_plus(ch)
+            if m:
+                playlist = m.group(1).rstrip('/') + '/' + quote_plus(ch)
+            else:
+                alt = re.search(r"_x4p\s*=\s*\{[^}]*'" + re.escape(ch) + r"'\s*:\s*1", page)
+                playlist = sm.group(1) + quote_plus(ch) + ('?alt=1&x=.m3u8' if alt else '?x=.m3u8')
             headers  = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
             return _publish_live_manifest(playlist, headers, 'kingdome')
         except Exception as e:

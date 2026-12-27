@@ -354,7 +354,7 @@ class streamer:
                 u = self.gostreameast(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
-            elif 'volokit' in url:
+            elif any(x in url for x in ['volokit', '1stream.ws']):
                 u = self.volokit(url)
             elif 'streameast.ga' in url:
                 u = self.streameast_ga(url)
@@ -690,6 +690,16 @@ class streamer:
                 if not href or not title:
                     continue
                 results.append((href, self._label(time_text, title)))
+            if not results:
+                for m in re.finditer(r'<a href="([^"]+)" class="btn btn-default\s+btn-block">(.*?)</a>', page_data, re.S):
+                    href  = html.unescape(m.group(1)).strip()
+                    block = m.group(2)
+                    hm = re.search(r'<h4[^>]*>\s*([^<]+?)\s*</h4>', block)
+                    if not href or not hm:
+                        continue
+                    tm = re.search(r'<p[^>]*>\s*([^<]+?)\s*</p>', block)
+                    time_text = re.sub(r'\s+', ' ', html.unescape(tm.group(1)).strip()) if tm else ''
+                    results.append((urljoin(url, href), self._label(time_text, html.unescape(hm.group(1)).strip())))
             return results or None
         except Exception as e:
             _log_error('volokit', url, e)
@@ -1959,7 +1969,8 @@ class streamer:
                     continue
                 home_name = home.get('name') or home.get('short_name') or 'Home'
                 slug      = re.sub(r'[^a-z]', '', home_name.lower())
-                page_path = stream_map.get(home_abbr) or f'247.html?streamid={slug}&proid=nfl'
+                mapped    = stream_map.get(home_abbr)
+                page_path = (urlparse(mapped).path.lstrip('/') if mapped else '') or f'247.html?streamid={slug}&proid=nfl'
                 title     = f'{away.get("name") or away_abbr} @ {home_name}'
                 clock     = (game.get('clock') or '').strip()
                 if (status in ('in progress', 'live') or game.get('active') is True) and clock and not clock.lower().startswith('0 '):
