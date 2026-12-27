@@ -1004,9 +1004,9 @@ class streamer:
                 u = self.reedstreams(url)
             elif 'ok.ru/videoembed' in url or 'ok.ru/video/' in url:
                 u = self._okru(url)
-            elif '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and 'watch.php' in url):
+            elif '"daddylive": true' in url or (any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams']) and 'watch.php' in url):
                 u = self.daddylive(url)
-            elif any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']) and re.search(r'/stream-\d+\.php', url):
+            elif any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams']) and re.search(r'/stream-\d+\.php', url):
                 cid = re.search(r'/stream-(\d+)\.php', url).group(1)
                 u = self.daddylive(json.dumps({'daddylive': True, 'base': _dl_origin(url) + '/', 'channels': [{'name': 'Channel ' + cid, 'id': cid}]}))
             elif 'watchprowrestling' in url:
@@ -1051,7 +1051,7 @@ class streamer:
                 u = self.epicmartial(url)
             elif 'castweb' in url:
                 u = self.epicmartial(url)
-            elif 'volokit' in url:
+            elif any(x in url for x in ['volokit', '1stream.ws']):
                 u = self.volokit(url)
             elif 'playoffsstream' in url:
                 u = self.playoff(url)

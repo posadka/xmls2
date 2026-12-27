@@ -332,7 +332,7 @@ class streamer:
 
     def resolve(self, url):
         try:
-            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']):
+            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams']):
                 u = self.daddylive(url)
             elif 'reedstreams' in url:
                 u = self.reedstreams(url)
@@ -356,7 +356,7 @@ class streamer:
                 u = self.gostreameast(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
-            elif 'volokit' in url:
+            elif any(x in url for x in ['volokit', '1stream.ws']):
                 u = self.volokit(url)
             elif 'streameast.ga' in url:
                 u = self.streameast_ga(url)
