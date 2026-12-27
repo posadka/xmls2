@@ -678,17 +678,13 @@ class streamer:
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             results = []
-            for m in re.finditer(r'<a class="row MaclariListele[^"]*"\s+href="([^"]+)"[^>]*>(.*?)</a>', page_data, re.S):
+            for m in re.finditer(r'<a href="([^"]+)"[^>]*class="btn btn-default btn-block">(.*?)</a>', page_data, re.S):
                 href  = html.unescape(m.group(1)).strip()
                 block = m.group(2)
-                tb    = re.search(r'<span class="time-badge[^"]*">\s*(.*?)\s*</span>', block, re.S)
-                time_text = re.sub(r'\s+', ' ', html.unescape(tb.group(1)).strip()) if tb else ''
-                hm = re.search(r'<h4[^>]*>\s*([^<]+?)\s*</h4>', block)
-                if hm:
-                    title = html.unescape(hm.group(1)).strip()
-                else:
-                    teams = re.findall(r'<img\s+alt="([^"]+)"\s+src="[^"]*/assets/team/', block)
-                    title = ' vs '.join(html.unescape(x).strip() for x in teams[:2]) if teams else ''
+                hm = re.search(r'media-heading[^>]*>\s*([^<]+?)\s*</h4>', block)
+                title = html.unescape(hm.group(1)).strip() if hm else ''
+                pm = re.search(r'<p[^>]*>\s*([^<]+?)\s*</p>', block)
+                time_text = re.sub(r'\s+', ' ', html.unescape(pm.group(1)).strip()) if pm else ''
                 if not href or not title:
                     continue
                 results.append((href, self._label(time_text, title)))
@@ -789,43 +785,22 @@ class streamer:
     @_guard
     def buffstreams(self, url):
         try:
-            page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            base      = _base_url(url)
-            matches   = re.findall(
-                r'(?s)<a[^>]+class="competition"[^>]+title="([^"]+)"[^>]+href="([^"]+)".*?'
-                r'(?:<b>([^<]+)</b>|<time[^>]+datetime="([^"]+)"[^>]*>)',
-                page_data
-            )
+            base = _base_url(url)
+            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
             results = []
-            for teams, href, live_status, dt_str in matches:
-                title    = html.unescape(teams).replace('Buffstreams ', '').strip()
-                full_url = urljoin(base, href)
-                if live_status:
-                    time_str = live_status.strip()
-                elif dt_str:
-                    time_str = self._fmt_utc_dt(dt_str)
-                else:
-                    time_str = ''
-                results.append((full_url, self._label(time_str, title)))
-            event_matches = re.findall(
-                r'(?s)<a class="d-block competition p-4"[^>]*href="([^"]+)">\s*<div>\s*(.*?)\s*</div>',
-                page_data
-            )
-            for href, block in event_matches:
-                text = html.unescape(re.sub(r'\s+', ' ', block)).strip()
-                m = re.match(r'^(.*?)\s*-\s*(\d{1,2}:\d{2}\s*[AP]M\s*ET)$', text)
-                if m:
-                    title, time_str = m.group(1).strip(), m.group(2).strip()
-                else:
-                    title, time_str = text, ''
-                full_url = urljoin(base, href)
-                results.append((full_url, self._label(time_str, title)))
+            for block in re.findall(r'(?s)<tr[^>]*class="match-card".*?</tr>', page_data):
+                am = re.search(r'<a class="tv4-match" href="([^"]+)">([^<]+)</a>', block)
+                if not am:
+                    continue
+                href  = html.unescape(am.group(1)).strip()
+                title = html.unescape(am.group(2)).strip()
+                if not href or not title:
+                    continue
+                live = bool(re.search(r'time-badge live|In Progress|Started', block, re.I))
+                results.append((urljoin(base, href), self._label('LIVE' if live else '', title)))
             return results or None
         except Exception as e:
             _log_error('buffstreams', url, e)
-            return None
-
-    @_guard
     def roxiestreams(self, url):
         try:
             base    = _base_url(url)
@@ -2354,6 +2329,14 @@ class streamer:
             frag = url.partition('#')[2]
             want = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
             sport = (want.get('sport') or '').strip().lower()
+            _SMAP = {
+                'football': {'nfl', 'cfb'}, 'american-football': {'nfl', 'cfb'},
+                'nfl': {'nfl'}, 'ncaaf': {'cfb'}, 'cfb': {'cfb'}, 'college-football': {'cfb'},
+                'soccer': {'epl', 'soccer', 'football'}, 'epl': {'epl'},
+                'basketball': {'nba'}, 'nba': {'nba'},
+                'hockey': {'nhl'}, 'nhl': {'nhl'},
+            }
+            allowed = _SMAP.get(sport, {sport}) if sport else None
             page = requests.get(base + '/', headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
             seen = set()
             results = []
@@ -2362,7 +2345,7 @@ class streamer:
                 if not dm:
                     continue
                 ds = dm.group(1).strip().lower()
-                if sport and ds != sport:
+                if allowed and ds not in allowed:
                     continue
                 lm = re.search(r'<a href="([^"]+)"', block)
                 tm = re.search(r'<span class="match-title">([^<]+)</span>', block)

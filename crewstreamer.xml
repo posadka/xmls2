@@ -1091,7 +1091,7 @@ class streamer:
                 u = self.streamcenter(url)
             elif any(x in url for x in ['istreameast.app', 'thestreameast.top', 'streameast.cool', 'sportsurge']):
                 u = self.streameast(url)
-            elif any(x in url for x in ['streameast.vg', 'foxxy.st', 'foxiy.st', 'foxje.st', 'fxtrend']):
+            elif any(x in url for x in ['streameast.vg', 'foxxy.st', 'foxiy.st', 'foxje.st', 'fxtrend', 'ftrnd']):
                 u = self.streameast_vg(url)
             elif any(x in url for x in ['buffstreams', 'ibuffstreams']):
                 u = self.buffstreams(url)
@@ -2431,44 +2431,96 @@ class streamer:
         try:
             origin, referer = _origin_referer(url)
             headers = {'Referer': referer, 'User-Agent': UA}
+            page_headers = {
+                'User-Agent': UA,
+                'Referer': origin + '/',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9',
+                'Upgrade-Insecure-Requests': '1',
+                'Sec-Fetch-Dest': 'document',
+                'Sec-Fetch-Mode': 'navigate',
+                'Sec-Fetch-Site': 'none',
+                'Sec-Fetch-User': '?1',
+            }
             session   = requests.Session()
-            page_data = session.get(url, headers=headers, timeout=TIMEOUT).text
+            page_data = session.get(url, headers=page_headers, timeout=TIMEOUT).text
             if not page_data:
                 log(f'roxiestreams: empty page | {url}', xbmc.LOGERROR)
                 return None
+            # Build candidate list: (label, kind, payload)
+            #   kind 'drm' -> payload is a piped clearkey DASH url (returned directly)
+            #   kind 'hls' -> payload is an m3u8 url (served through the proxy)
+            candidates = []
+
+            # Stream 1 (PC): pcStreamUrl -> /raw/<name> -> JW Player dash + clearkey
+            raw_paths = []
+            pc_m = re.search(r"pcStreamUrl\s*=\s*['\"]([^'\"]+)['\"]", page_data)
+            if pc_m:
+                raw_paths.append(pc_m.group(1))
+            for rp in re.findall(r"['\"](/raw/[\w\-]+)['\"]", page_data):
+                if rp not in raw_paths:
+                    raw_paths.append(rp)
+            for rp in raw_paths:
+                raw_url = urljoin(origin, rp)
+                try:
+                    raw_html = session.get(raw_url, headers={**page_headers, 'Referer': url}, timeout=TIMEOUT).text
+                except Exception:
+                    continue
+                mpd_m = re.search(r'file\s*:\s*["\']([^"\']+\.mpd[^"\']*)["\']', raw_html) \
+                        or re.search(r'(https?://[^"\']+\.mpd[^"\']*)', raw_html)
+                ck_m = re.search(r'clearKeys\s*:\s*\{\s*["\']([0-9a-fA-F\-]+)["\']\s*:\s*["\']([0-9a-fA-F\-]+)["\']', raw_html)
+                if mpd_m and ck_m:
+                    kid = _ck_hex(ck_m.group(1))
+                    key = _ck_hex(ck_m.group(2))
+                    if kid and key:
+                        hdr = f'User-Agent={UA}&Referer={referer}&Origin={origin}'
+                        piped = f'{mpd_m.group(1)}|{hdr}&crewdrm=clearkey&crewkey={kid}:{key}'
+                        candidates.append(('Stream 1 (PC)', 'drm', piped))
+                        continue
+                if not mpd_m:
+                    hls_m = re.search(r'(https?://[^"\']+\.m3u8[^"\']*)', raw_html)
+                    if hls_m:
+                        candidates.append(('Stream 1 (PC)', 'hls', hls_m.group(1)))
+
+            # Streams 2/3 (HLS): getRandomStream / clappr / bare m3u8
             m3u8_list = []
             if 'getRandomStream' in page_data:
-                stream_calls = set(re.findall(
-                    r"getRandomStream\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)",
-                    page_data
-                ))
-                fetch_m = re.search(r"fetch\('([^']+)", page_data)
+                stream_calls = []
+                for sp, sub in re.findall(r"getRandomStream\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)", page_data):
+                    if (sp, sub) not in stream_calls:
+                        stream_calls.append((sp, sub))
+                fetch_m = re.search(r"fetch\(['\"]([^'\"]+)", page_data)
                 try:
                     domain_url  = urljoin(origin, fetch_m.group(1)) if fetch_m else None
-                    domain_text = session.get(domain_url, headers=headers, timeout=TIMEOUT).text
-                    domains = [d.strip() for d in domain_text.splitlines() if d.strip()]
+                    domain_text = session.get(domain_url, headers=page_headers, timeout=TIMEOUT).text
+                    domains = [d.strip() for d in domain_text.splitlines() if d.strip()] or ['shadow-ran.online']
                 except Exception:
                     domains = ['shadow-ran.online']
                 for stream_path, subdomain in stream_calls:
                     d = random.choice(domains)
                     m3u8_list.append(f'https://{subdomain}.{d}/{stream_path}')
-            clappr = re.findall(r"showPlayer\([^,]+,\s*['\"]([^'\"]+\.m3u8)", page_data)
-            if clappr:
-                m3u8_list.extend(clappr)
-            if not m3u8_list:
+            m3u8_list.extend(re.findall(r"showPlayer\([^,]+,\s*['\"]([^'\"]+\.m3u8)", page_data))
+            if not m3u8_list and not candidates:
                 m3u8_list = re.findall(r'https?://[^\s\'"]+\.m3u8', page_data, re.DOTALL)
             m3u8_list = list(dict.fromkeys(m3u8_list))
-            if not m3u8_list:
-                log(f'roxiestreams: no m3u8 candidates found | {url}', xbmc.LOGERROR)
+            n = 2
+            for mu in m3u8_list:
+                candidates.append((f'Stream {n}', 'hls', mu))
+                n += 1
+
+            if not candidates:
+                log(f'roxiestreams: no stream candidates found | {url}', xbmc.LOGERROR)
                 return None
-            if len(m3u8_list) == 1:
-                stream_url = m3u8_list[0]
+            if len(candidates) == 1:
+                choice = 0
             else:
-                choice = _select('Select Stream', [f'Stream {i+1}' for i in range(len(m3u8_list))])
+                choice = _select('Select Stream', [c[0] for c in candidates])
                 if choice == -1:
                     return None
-                stream_url = m3u8_list[choice]
-            log(f'roxiestreams stream_url: {stream_url}', xbmc.LOGERROR)
+            label, kind, payload = candidates[choice]
+            log(f'roxiestreams pick: {label} ({kind})', xbmc.LOGERROR)
+            if kind == 'drm':
+                return payload
             chrome_m = re.search(r'Chrome/(\d+)', UA)
             chrome_v = chrome_m.group(1) if chrome_m else '152'
             stream_headers = {
@@ -2484,7 +2536,7 @@ class streamer:
                 'Sec-Fetch-Mode': 'cors',
                 'Sec-Fetch-Site': 'cross-site',
             }
-            return _publish_live_manifest(stream_url, stream_headers, 'roxiestreams', session=session)
+            return _publish_live_manifest(payload, stream_headers, 'roxiestreams', session=session)
         except Exception as e:
             _log_error('roxiestreams', url, e)
             return None
@@ -3288,65 +3340,30 @@ class streamer:
     @_guard
     def crackstreams(self, url):
         try:
-            def xor_decode(data, key):
-                return ''.join(chr(ord(c) ^ ord(key[i % len(key)])) for i, c in enumerate(data))
-
+            base = _base_url(url)
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            key_m     = re.search(r'var _k="([^"]+)"', page_data)
-            raw_m     = re.search(r'var _raw="([^"]+)"', page_data)
-            if not key_m or not raw_m:
-                log(f'crackstreams: no key/raw match | {url}', xbmc.LOGERROR)
+            chans = []
+            for c in re.findall(r'["\'](/?embed/[\w-]+/ch\d+\.php)["\']', page_data):
+                c = '/' + c.lstrip('/')
+                if c not in chans:
+                    chans.append(c)
+            if not chans:
+                log(f'crackstreams: no channel embeds | {url}', xbmc.LOGERROR)
                 return None
-            key   = key_m.group(1)
-            raw   = raw_m.group(1)
-            d     = base64.b64decode(raw).decode()
-            xd    = xor_decode(d, key)
-            mid   = len(xd) // 2
-            j     = base64.b64decode(base64.b64encode(xd[:mid].encode())).decode() + \
-                    base64.b64decode(base64.b64encode(xd[mid:].encode())).decode()
-            final = xor_decode(j, key)
-
-            embed_url  = _base_url(url) + final
-            embed_html = requests.get(
-                embed_url,
-                headers={'User-Agent': UA, 'Referer': url},
-                timeout=TIMEOUT
-            ).text
-            iframe1 = self._get_iframe_src(embed_html)
-            if not iframe1:
-                log(f'crackstreams: no iframe1 | {embed_url}', xbmc.LOGERROR)
+            if len(chans) == 1:
+                choice = 0
+            else:
+                labels = [(re.search(r'(ch\d+)', c)[1] if re.search(r'(ch\d+)', c) else 'Channel') for c in chans]
+                choice = _select('Choose Channel', labels)
+            if choice == -1:
                 return None
-            iframe1_html = requests.get(
-                iframe1,
-                headers={'Referer': embed_url, 'User-Agent': UA},
-                timeout=TIMEOUT
-            ).text
-            iframe2 = self._get_iframe_src(iframe1_html)
-            if not iframe2:
-                log(f'crackstreams: no iframe2 | {iframe1}', xbmc.LOGERROR)
+            embed_url  = base + chans[choice]
+            embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            iframe = self._get_iframe_src(embed_html)
+            if not iframe:
+                log(f'crackstreams: no iframe in embed | {embed_url}', xbmc.LOGERROR)
                 return None
-            referer, frame_url = iframe1, iframe2
-            frame_html = ''
-            for _ in range(3):
-                frame_html = requests.get(
-                    frame_url,
-                    headers={'Referer': referer, 'User-Agent': UA},
-                    timeout=TIMEOUT
-                ).text
-                cdn_m = re.search(r'const\s+cdnUrl\s*=\s*"([^"]+)"', frame_html)
-                if cdn_m:
-                    return _publish_live_manifest(
-                        cdn_m.group(1),
-                        {'User-Agent': UA, 'Referer': frame_url, 'Origin': _base_url(frame_url)},
-                        'crackstreams'
-                    )
-                if re.search(r'const streamUrls?\s*=|input:\s*"', frame_html):
-                    break
-                nested = self._get_iframe_src(frame_html)
-                if not nested:
-                    break
-                referer, frame_url = frame_url, urljoin(frame_url, nested)
-            return self._decrypt_streams_center(frame_html, frame_url)
+            return self.resolve(iframe)
         except Exception as e:
             _log_error('crackstreams', url, e)
             return None
@@ -3355,7 +3372,7 @@ class streamer:
     def crackstreamsst(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
-            feeds = re.findall(r'<a[^>]+href="(https://(?:foxiy|foxje)\.st/[^"]+/main/(\d+))"', page_data)
+            feeds = re.findall(r'<a[^>]+href="(https?://[^"]+/main/(\d+))"', page_data)
             if not feeds:
                 log(f'crackstreamsst: no foxiy feeds | {url}', xbmc.LOGERROR)
                 return None
