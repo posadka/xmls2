@@ -1693,7 +1693,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         <expres><![CDATA[#$pyFunction
 def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     import requests, re
-    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
+    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
     import time
     try:
         bp  = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/ehd.xml', timeout=10).text
@@ -1780,7 +1780,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
         from urllib.parse import urljoin
     except ImportError:
         from urlparse import urljoin
-    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
+    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
     try:
         bp   = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streame.xml', timeout=10).text
         site = re.findall('"([^"]*)', bp)[0]
@@ -1888,7 +1888,7 @@ def GetLSProData(page_data,Cookie_Jar,m,url = ''):
 def GetLSProData(page_data,Cookie_Jar,m,url = ''):
     import re, requests, html
     from urllib.parse import urljoin
-    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
+    UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
     try:
         bp   = requests.get('https://raw.githubusercontent.com/posadka/xmls2/refs/heads/main/streameast.xml', timeout=10).text
         base = re.findall('"([^"]*)', bp)[0].rstrip('/')

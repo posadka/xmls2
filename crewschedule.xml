@@ -46,7 +46,7 @@ except ImportError:
 
 from resources.lib.modules import control, client, workers, jsunpack, hunter
 
-UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36'
+UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
 
 TAG = 'Schedule'
 TIMEOUT = 10
@@ -332,7 +332,7 @@ class streamer:
 
     def resolve(self, url):
         try:
-            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li', 'dlstreams.pk']):
+            if any(x in url for x in ['dlive.sx', 'thedaddy.pk', 'thedaddy.li']):
                 u = self.daddylive(url)
             elif 'reedstreams' in url:
                 u = self.reedstreams(url)
@@ -342,6 +342,8 @@ class streamer:
                 u = self.sports247(url)
             elif any(x in url for x in ['sportsupa', 'spotsupa']):
                 u = self.sportsupa(url)
+            elif 'totalsporteki' in url:
+                u = self.totalsporteki(url)
             elif any(x in url for x in ['mutstreams', '://mut.st']):
                 u = self.mutstreams(url)
             elif 'iohit' in url:
@@ -354,7 +356,7 @@ class streamer:
                 u = self.gostreameast(url)
             elif any(x in url for x in ['kora', 'topsurge.st', 'soccerstreamlinks']):
                 u = self.korast(url)
-            elif any(x in url for x in ['volokit', '1stream.ws']):
+            elif 'volokit' in url:
                 u = self.volokit(url)
             elif 'streameast.ga' in url:
                 u = self.streameast_ga(url)
@@ -398,7 +400,7 @@ class streamer:
                 u = self.fsportshd(url)
             elif any(x in url for x in ['sportssonline', 'sportsonline']):
                 u = self.sportssonline(url)
-            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.is', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad', 'streamseast.team']):
+            elif any(x in url for x in ['streameast.gl', 'givemereddit', 'givemeredditstreams', 'streamseast.is', 'streamseast.ws', 'mystreamseast.cx', 'streamseast.dad']):
                 u = self.givemereddit(url)
             elif any(x in url for x in ['methstreams.ms', 'crackstreams.mx', 'crackstreams.sc', 'crackstreams.gy', 'crackstreams.fi', 'methstreams.gs', 'nbafire.net', 'nfl99.com']):
                 u = self.methstreams(url)
@@ -571,7 +573,7 @@ class streamer:
                 if href.startswith('http'):
                     event_url = href
                 else:
-                    event_url = 'https://ftrnd.st/event/' + href.rsplit('/', 1)[-1]
+                    event_url = 'https://foxje.st/event/' + href.rsplit('/', 1)[-1]
                 if any(x in status_cls for x in ('tf-evlive', 'is-live', 'tf-live')) or '>LIVE<' in block.upper():
                     label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
                 else:
@@ -690,16 +692,6 @@ class streamer:
                 if not href or not title:
                     continue
                 results.append((href, self._label(time_text, title)))
-            if not results:
-                for m in re.finditer(r'<a href="([^"]+)" class="btn btn-default\s+btn-block">(.*?)</a>', page_data, re.S):
-                    href  = html.unescape(m.group(1)).strip()
-                    block = m.group(2)
-                    hm = re.search(r'<h4[^>]*>\s*([^<]+?)\s*</h4>', block)
-                    if not href or not hm:
-                        continue
-                    tm = re.search(r'<p[^>]*>\s*([^<]+?)\s*</p>', block)
-                    time_text = re.sub(r'\s+', ' ', html.unescape(tm.group(1)).strip()) if tm else ''
-                    results.append((urljoin(url, href), self._label(time_text, html.unescape(hm.group(1)).strip())))
             return results or None
         except Exception as e:
             _log_error('volokit', url, e)
@@ -828,13 +820,6 @@ class streamer:
                     title, time_str = text, ''
                 full_url = urljoin(base, href)
                 results.append((full_url, self._label(time_str, title)))
-            if not results:
-                for href, title, status in re.findall(
-                    r'(?s)<a class="tv4-match" href="([^"]+)">([^<]+)</a>.*?<span class="tv4-status[^"]*">\s*(.*?)\s*</span>',
-                    page_data
-                ):
-                    time_str = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', status)).split())
-                    results.append((urljoin(base, html.unescape(href).strip()), self._label(time_str, html.unescape(title).strip())))
             return results or None
         except Exception as e:
             _log_error('buffstreams', url, e)
@@ -908,42 +893,6 @@ class streamer:
                     name = html.unescape(label).encode('ascii', 'ignore').decode('ascii').strip()
                     when = d_m.group(1)
                     results.append((urljoin(base, href), self._label(when, name)))
-            if not results:
-                cards = re.findall(r'(?s)<a\s+([^>]*\bclass="gm\b[^"]*"[^>]*)>(.*?)</a>', page_data)
-                if cards and not any('/match/' in a for a, _ in cards):
-                    cats = []
-                    for a, _ in cards:
-                        c_m = re.search(r'href="(/[a-z0-9-]+)"', a)
-                        if c_m and c_m.group(1) not in cats:
-                            cats.append(c_m.group(1))
-                    cards = []
-                    for cat in cats[:12]:
-                        try:
-                            cards += re.findall(r'(?s)<a\s+([^>]*\bclass="gm\b[^"]*"[^>]*)>(.*?)</a>', requests.get(urljoin(base, cat), headers={'User-Agent': UA}, timeout=TIMEOUT).text)
-                        except Exception:
-                            continue
-                seen = set()
-                for attrs, block in cards:
-                    href_m = re.search(r'href="([^"]*/match/[^"]+)"', attrs)
-                    if not href_m or href_m.group(1) in seen:
-                        continue
-                    seen.add(href_m.group(1))
-                    teams = re.findall(r'(?s)<span class="tm [^"]*">.*?<b>([^<]+)</b>', block)
-                    if len(teams) >= 2:
-                        name = f'{html.unescape(teams[0]).strip()} vs {html.unescape(teams[1]).strip()}'
-                    else:
-                        info_m = re.search(r'(?s)<span class="info">\s*<b>([^<]+)</b>', block)
-                        if not info_m:
-                            continue
-                        name = html.unescape(info_m.group(1)).strip()
-                    lg_m = re.search(r'<span class="lb">([^<]+)</span>', block)
-                    lg   = html.unescape(lg_m.group(1)).strip() if lg_m else ''
-                    ts_m = re.search(r'data-ts="(\d+)"', attrs)
-                    if re.search(r'class="gm\b[^"]*\bis-live\b', attrs):
-                        status = 'LIVE'
-                    else:
-                        status = self._fmt_utc_ts(ts_m.group(1)) if ts_m else ''
-                    results.append((urljoin(base, html.unescape(href_m.group(1))), self._label(f'{lg} {status}'.strip(), name)))
             return results or None
         except Exception as e:
             _log_error('givemereddit', url, e)
@@ -1969,8 +1918,7 @@ class streamer:
                     continue
                 home_name = home.get('name') or home.get('short_name') or 'Home'
                 slug      = re.sub(r'[^a-z]', '', home_name.lower())
-                mapped    = stream_map.get(home_abbr)
-                page_path = (urlparse(mapped).path.lstrip('/') if mapped else '') or f'247.html?streamid={slug}&proid=nfl'
+                page_path = stream_map.get(home_abbr) or f'247.html?streamid={slug}&proid=nfl'
                 title     = f'{away.get("name") or away_abbr} @ {home_name}'
                 clock     = (game.get('clock') or '').strip()
                 if (status in ('in progress', 'live') or game.get('active') is True) and clock and not clock.lower().startswith('0 '):
@@ -2740,122 +2688,105 @@ class streamer:
             return None
 
     @_guard
+    def totalsporteki(self, url):
+        try:
+            page_url, _, frag = url.partition('#')
+            want    = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
+            sport   = want.get('sport', '').strip().lower() or 'all'
+            base    = _base_url(page_url)
+            path    = '/' if sport == 'all' else f'/{sport}-streams'
+            headers = {'User-Agent': UA, 'Referer': base + '/'}
+            page    = requests.get(base + path, headers=headers, timeout=TIMEOUT).text
+            results = []
+            for href, block in re.findall(r'<a href="(https?://[^"]+)" class="game-card"[^>]*>(.*?)</a>', page, re.S):
+                slug  = href.rstrip('/').rsplit('/', 1)[-1]
+                slug  = re.sub(r'-\d+$', '', slug)
+                if not slug:
+                    continue
+                title = ' '.join(w if w.lower() == 'vs' else w.capitalize() for w in slug.split('-'))
+                live  = bool(re.search(r'LIVE|In Progress|live-badge', block, re.I))
+                time_str = '[COLOR red]LIVE[/COLOR]' if live else ''
+                label = f'{time_str} [COLOR orange]{title}[/COLOR]' if time_str else f'[COLOR orange]{title}[/COLOR]'
+                results.append((href, label))
+            seen = set()
+            uniq = []
+            for h, l in results:
+                if h in seen:
+                    continue
+                seen.add(h)
+                uniq.append((h, l))
+            return uniq or None
+        except Exception as e:
+            _log_error('totalsporteki', url, e)
+
     def sportsupa(self, url):
         try:
             page_url, _, frag = url.partition('#')
             want    = dict(p.split('=', 1) for p in frag.split('&') if '=' in p)
             sport   = want.get('sport', '').strip().lower() or 'all'
             base    = _base_url(page_url)
+            api     = base + '/sportsupa-api/index.php'
             headers = {'User-Agent': UA, 'Referer': base + '/'}
-            page    = requests.get(base + '/', headers=headers, timeout=TIMEOUT).text
-            api_m   = re.search(r"\bAPI\s*=\s*'([^']+)'", page)
-            main_m  = re.search(r"\bMAIN_API\s*=\s*'([^']+)'", page)
-            if not api_m:
-                log(f'sportsupa: API base not found | {url}', xbmc.LOGERROR)
-                return None
-            api   = api_m.group(1).rstrip('/')
-            path  = '/matches/all' if sport == 'all' else '/matches/' + sport
+            cats    = {
+                'american-football': {'american-football'},
+                'nfl': {'american-football'},
+                'ncaaf': {'american-football'},
+                'cfb': {'american-football'},
+                'basketball': {'basketball'},
+                'nba': {'basketball'},
+                'ncaab': {'basketball'},
+                'hockey': {'hockey', 'ice-hockey'},
+                'nhl': {'hockey', 'ice-hockey'},
+                'soccer': {'football', 'soccer'},
+                'football': {'football', 'soccer'},
+                'baseball': {'baseball'},
+                'mlb': {'baseball'},
+                'fight': {'fight', 'combat-sports', 'mma', 'boxing'},
+                'mma': {'fight', 'combat-sports', 'mma'},
+                'boxing': {'fight', 'combat-sports', 'boxing'},
+                'motor-sports': {'motor-sports', 'motorsports'},
+                'tennis': {'tennis'},
+                'cricket': {'cricket'},
+                'golf': {'golf'},
+            }.get(sport, {sport})
             try:
-                games = requests.get(api + path, headers=headers, timeout=TIMEOUT).json()
+                matches = (requests.get(api + '/bootstrap', headers=headers, timeout=TIMEOUT).json() or {}).get('matches') or []
             except Exception as e:
-                log(f'sportsupa: match list failed | {e}', xbmc.LOGWARNING)
-                games = []
-            if not isinstance(games, list):
-                games = []
-            main_items = {}
-            if main_m:
-                try:
-                    main_items = (requests.get(main_m.group(1).rstrip('/') + '/main', headers=headers, timeout=TIMEOUT).json() or {}).get('items') or {}
-                except Exception as e:
-                    log(f'sportsupa: main list failed | {e}', xbmc.LOGWARNING)
-
-            def norm(i):
-                return re.sub(r'[^a-z0-9]', '-', str(i or 'unknown'), flags=re.I)[:60]
-
+                log(f'sportsupa: bootstrap failed | {e}', xbmc.LOGWARNING)
+                matches = []
             results = []
-
-            def add(game, main):
-                sources = game.get('sources') or []
-                main    = [{'url': m['url'], 'language': m.get('language') or ''} for m in (main or []) if isinstance(m, dict) and m.get('url')]
-                if not sources and not main:
-                    return
-                teams = game.get('teams') or {}
-                home  = (teams.get('home') or {}).get('name')
-                away  = (teams.get('away') or {}).get('name')
-                title = f'{away} vs {home}' if home and away else (game.get('title') or '')
-                if not title:
-                    return
+            now     = time.time() * 1000
+            cutoff  = now - 7 * 86400 * 1000
+            for g in matches:
+                if not isinstance(g, dict):
+                    continue
+                cat = str(g.get('category') or '').lower()
+                if sport != 'all' and cat not in cats:
+                    continue
+                gid   = g.get('id')
+                title = html.unescape(str(g.get('title') or '')).strip()
+                if not gid or not title:
+                    continue
+                live = bool(g.get('always_live'))
+                ends = g.get('endsAt') or 0
+                ts   = g.get('date') or 0
+                if not live:
+                    if ends and ends < now:
+                        continue
+                    if ts > 1000000 and ts < cutoff:
+                        continue
                 time_str = ''
-                ts = game.get('date')
-                if ts:
+                if ts and not live:
                     try:
                         time_str = _to_local(datetime.fromtimestamp(ts / 1000, tz=timezone.utc)).strftime('%m/%d %I:%M %p').lstrip('0')
                     except Exception:
                         pass
-                if main:
-                    title = f'{title} [COLOR lime](MAIN)[/COLOR]'
-                link = json.dumps({'sportsupa': True, 'base': _base_url(api), 'sources': sources, 'main': main})
+                slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
+                link = f'{api}/event/{gid}?slug={slug}'
                 results.append((link, self._label(time_str, title)))
-
-            groups = {
-                'american-football': {'american-football', 'cfb', 'nfl', 'ncaaf'},
-                'basketball': {'basketball', 'nba', 'ncaab', 'wnba'},
-                'hockey': {'hockey', 'ice-hockey', 'nhl'},
-                'football': {'football', 'soccer'},
-                'fight': {'fight', 'combat-sports', 'mma', 'ufc', 'boxing'},
-                'motor-sports': {'motor-sports', 'motorsports', 'f1'},
-                'baseball': {'baseball', 'mlb'},
-            }
-            ppv_main = {}
-            if not games and 'ppv.st' in api:
-                try:
-                    ppv_groups = requests.get(api + '/streams', headers=headers, timeout=TIMEOUT).json().get('streams') or []
-                except Exception as e:
-                    log(f'sportsupa: ppv list failed | {e}', xbmc.LOGWARNING)
-                    ppv_groups = []
-                for group in ppv_groups:
-                    cat = re.sub(r'[^a-z0-9]+', '-', str(group.get('category') or 'other').lower()).strip('-') or 'other'
-                    if sport != 'all' and cat not in groups.get(sport, {sport}):
-                        continue
-                    for ev in group.get('streams') or []:
-                        if not isinstance(ev, dict) or not ev.get('name'):
-                            continue
-                        subs = ev.get('substreams') or []
-                        subs = list(subs.values()) if isinstance(subs, dict) else list(subs)
-                        feeds = [{'url': f['iframe'], 'language': str(f.get('source_tag') or '').strip()} for f in [ev] + subs if isinstance(f, dict) and f.get('iframe')]
-                        ends = ev.get('ends_at') or 0
-                        if not feeds or (ends and ends < time.time()):
-                            continue
-                        starts = ev.get('starts_at') or 0
-                        gid = 'ppv-' + str(ev.get('id') or ev.get('uri_name') or ev.get('name'))
-                        games.append({'id': gid, 'title': html.unescape(ev['name']).strip(), 'category': cat, 'date': starts * 1000 if starts and starts < 1e11 else starts, 'sources': []})
-                        ppv_main[norm(gid)] = feeds
-            cutoff = time.time() * 1000 - 7 * 86400 * 1000
-            seen   = set()
-            for game in games:
-                if not isinstance(game, dict):
-                    continue
-                ts = game.get('date') or 0
-                if ts > 1000000 and ts < cutoff:
-                    continue
-                nid = norm(game.get('id'))
-                seen.add(nid)
-                add(game, (main_items.get(nid) or {}).get('streams') or ppv_main.get(nid))
-            for nid, rec in main_items.items():
-                meta = (rec or {}).get('meta') or {}
-                if nid in seen or not meta:
-                    continue
-                if sport != 'all' and (meta.get('category') or '').lower() not in groups.get(sport, {sport}):
-                    continue
-                m_ts = meta.get('date') or 0
-                if not m_ts or m_ts < time.time() * 1000 - 6 * 3600 * 1000:
-                    continue
-                add(meta, rec.get('streams'))
             return results or None
         except Exception as e:
             _log_error('sportsupa', url, e)
-            return None
-
     @_guard
     def kingdome(self, url):
         try:
