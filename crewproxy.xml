@@ -568,8 +568,32 @@ def _ge_manifest_url(manifest_id, recipe):
     return url
 
 
+def _hlsd_manifest_url(manifest_id, recipe):
+    hlsd = recipe['hlsd']
+    now = time.time()
+    with _manifest_cache_lock:
+        cached = _manifest_tokens.get(manifest_id)
+    if cached and now < cached.get('renew', 0):
+        return cached.get('url') or recipe['url']
+    try:
+        page = requests.get(hlsd['frame_url'], headers=hlsd.get('headers') or {}, timeout=TIMEOUT).text
+        m = re.search(r'["\'](https?://[^"\']+\.m3u8\?token=[^"\']+)["\']', page)
+        if not m:
+            return (cached or {}).get('url') or recipe['url']
+        url = m.group(1)
+        renew = now + 15
+    except Exception as e:
+        log(f'hlsd token refresh failed: {e}', xbmc.LOGERROR)
+        return (cached or {}).get('url') or recipe['url']
+    with _manifest_cache_lock:
+        _manifest_tokens[manifest_id] = {'url': url, 'renew': renew}
+    return url
+
+
 def _manifest_url(manifest_id, recipe):
     url = recipe['url']
+    if recipe.get('hlsd'):
+        return _hlsd_manifest_url(manifest_id, recipe)
     if recipe.get('ge'):
         return _ge_manifest_url(manifest_id, recipe)
     if not recipe.get('token_url'):
@@ -1259,7 +1283,7 @@ def get_manifest_dir():
     return val or None
 
 
-def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, token_url=None, ge=None):
+def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, token_url=None, ge=None, hlsd=None):
     """Register an upstream media-playlist URL for LIVE re-fetching on every
     /manifest/<id>.m3u8 request, instead of caching one static snapshot.
     Use this for real live streams where the upstream playlist keeps sliding
@@ -1277,6 +1301,8 @@ def register_live_manifest(upstream_url, headers, name_prefix, cookies=None, tok
         recipe['token_url'] = token_url
     if ge:
         recipe['ge'] = ge
+    if hlsd:
+        recipe['hlsd'] = hlsd
     with open(os.path.join(manifest_dir, f'{manifest_id}.json'), 'w', encoding='utf-8') as f:
         json.dump(recipe, f)
     return f'http://127.0.0.1:{port}/manifest/{manifest_id}.m3u8'

@@ -521,7 +521,7 @@ def _ck_hex(v):
         return ''
 
 
-def _publish_live_manifest(upstream_url, headers, name_prefix, session=None, token_url=None):
+def _publish_live_manifest(upstream_url, headers, name_prefix, session=None, token_url=None, frame_url=None):
     """For genuine live streams: the proxy re-fetches upstream_url fresh on every
     manifest request instead of caching one snapshot, since a live media playlist
     keeps sliding forward with new segments.
@@ -549,7 +549,13 @@ def _publish_live_manifest(upstream_url, headers, name_prefix, session=None, tok
     except Exception as e:
         log(f'{name_prefix}: upstream manifest probe failed, falling back to proxy path: {e}', xbmc.LOGWARNING)
     cookies = requests.utils.dict_from_cookiejar(session.cookies) if session is not None else None
-    if token_url:
+    if frame_url:
+        try:
+            local_url = _proxy().register_live_manifest(upstream_url, headers, name_prefix, hlsd={'frame_url': frame_url, 'headers': headers or {}})
+        except TypeError:
+            log(f'{name_prefix}: proxy has no hlsd renewal, using one-time token', xbmc.LOGWARNING)
+            local_url = _proxy().register_live_manifest(upstream_url, headers, name_prefix)
+    elif token_url:
         try:
             local_url = _proxy().register_live_manifest(upstream_url, headers, name_prefix, token_url=token_url)
         except TypeError:
@@ -5074,7 +5080,7 @@ class streamer:
                 return None
             stream_url = m.group(1).replace('\\/', '/')
             headers = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
-            return _publish_live_manifest(stream_url, headers, 'iohit')
+            return _publish_live_manifest(stream_url, headers, 'iohit', frame_url=watch)
         except Exception as e:
             _log_error('iohit', url, e)
             return None
