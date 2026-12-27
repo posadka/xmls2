@@ -1165,6 +1165,8 @@ class streamer:
                 u = self.sportsever(url)
             elif any(x in url for x in ['wildgames.bz', 'nonstopservice.org', 'sportssix.info']):
                 u = self.wildgames(url)
+            elif 'totalsportek10' in url:
+                u = self.totalsportek10(url)
             elif 'totalsporteki' in url:
                 u = self.totalsporteki(url)
             elif getattr(self, '_chasing', False):
@@ -5165,6 +5167,24 @@ class streamer:
             return None
 
     @_guard
+    def totalsportek10(self, url):
+        try:
+            page = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+            m = re.search(r'id="liveStreamIframe"[^>]*?(?:data-src|src)="([^"]+)"', page)
+            if not m:
+                m = re.search(r'<iframe[^>]+(?:data-src|src)="([^"]+)"', page)
+            if not m:
+                log(f'totalsportek10: no iframe | {url}', xbmc.LOGERROR)
+                return None
+            embed = m.group(1).strip()
+            if embed.startswith('//'):
+                embed = 'https:' + embed
+            embed = urljoin(url, embed)
+            return self.resolve(embed)
+        except Exception as e:
+            _log_error('totalsportek10', url, e)
+            return None
+
     def totalsporteki(self, url):
         try:
             page = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
@@ -5182,11 +5202,24 @@ class streamer:
             choice = 0 if len(labels) == 1 else _select('Choose Source', labels)
             if choice == -1:
                 return None
-            return self.resolve(items[choice][1])
+            order = [choice] + [i for i in range(len(items)) if i != choice]
+            order.sort(key=lambda i: (i != choice, 'totalsportek10' in items[i][1]))
+            tried = 0
+            for i in order:
+                if tried >= 12:
+                    break
+                tried += 1
+                try:
+                    u = self.resolve(items[i][1])
+                except Exception:
+                    u = None
+                if u:
+                    return u
+                log(f'totalsporteki: {labels[i]} did not resolve | {items[i][1][:60]}', xbmc.LOGWARNING)
+            return None
         except Exception as e:
             _log_error('totalsporteki', url, e)
             return None
-
     def sportsupa(self, url):
         try:
             data    = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).json()

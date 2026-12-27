@@ -828,15 +828,30 @@ class streamer:
     @_guard
     def roxiestreams(self, url):
         try:
-            page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            base      = _base_url(url)
+            base    = _base_url(url)
+            headers = {
+                'User-Agent': UA,
+                'Referer': base + '/',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9',
+                'Upgrade-Insecure-Requests': '1',
+                'Sec-Fetch-Dest': 'document',
+                'Sec-Fetch-Mode': 'navigate',
+                'Sec-Fetch-Site': 'same-origin',
+            }
+            page_data = requests.get(url, headers=headers, timeout=TIMEOUT).text
             matches   = re.findall(
-                r'(?s)<a href="([^"]+)">\s*([^<]+)</a>.*?time">([^<]*)',
+                r'(?s)<a href="([^"]+)">\s*([^<]+?)\s*</a>.*?event-start-time">\s*([^<]*)',
                 page_data
             )
+            if not matches:
+                matches = re.findall(
+                    r'(?s)<a href="([^"]+)">\s*([^<]+)</a>.*?time">([^<]*)',
+                    page_data
+                )
             results = []
             for href, name, timestr in matches:
-                for fmt in ('%B %d, %Y %I:%M %p', '%b %d, %Y %I:%M %p'):
+                for fmt in ('%b %d, %Y %I:%M %p', '%B %d, %Y %I:%M %p'):
                     try:
                         dt      = datetime.strptime(timestr.strip(), fmt) + timedelta(hours=2)
                         timestr = dt.strftime('%B %d, %Y %I:%M %p')
@@ -844,13 +859,12 @@ class streamer:
                     except Exception:
                         pass
                 name = html.unescape(name).strip()
+                if not name:
+                    continue
                 results.append((urljoin(base, href), self._label('' if _is_xbox() else timestr.strip(), name)))
             return results or None
         except Exception as e:
             _log_error('roxiestreams', url, e)
-            return None
-
-    @_guard
     def givemereddit(self, url):
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
