@@ -1382,6 +1382,15 @@ class streamer:
                 page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
             except requests.exceptions.SSLError:
                 page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT, verify=False).text
+            gp = re.search(r'\bsrc="(https?://[^"]+/tai/[^"]+)"', page_data)
+            if gp:
+                pu = re.sub(r'https?://[^/]+/tai/', 'https://streamer.st/embed/', html.unescape(gp.group(1)).strip())
+                return self.resolve(pu)
+            mains = re.findall(r'href="([^"]+/main/\d+)"', page_data)
+            if mains:
+                first = urljoin(url, html.unescape(mains[0]).strip())
+                if first.rstrip('/') != url.rstrip('/'):
+                    return self.resolve(first)
             feeds = re.findall(
                 r'<a class="mbf-r[^"]*" href="([^"]+)"[^>]*>.*?'
                 r'<span class="mbf-n">([^<]+)</span>'
@@ -4778,15 +4787,22 @@ class streamer:
             if not re.fullmatch(r'[A-Za-z0-9_-]+', ch or ''):
                 log(f'kingdome: bad channel id | {url}', xbmc.LOGERROR)
                 return None
-            origin = _base_url(url)
+            origin  = _base_url(url)
+            headers = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
+            direct  = 'https://dovomin.cyou/' + quote_plus(ch) + '?x=.m3u8'
+            try:
+                chk = requests.get(direct, headers=headers, timeout=TIMEOUT)
+                if chk.status_code == 200 and chk.text.lstrip().startswith('#EXTM3U'):
+                    return _publish_live_manifest(direct, headers, 'kingdome')
+            except Exception:
+                pass
             v3_url = urljoin(origin + '/', 'new-stream-embed/v3.php?ch=' + quote_plus(ch))
             page   = requests.get(v3_url, headers={'User-Agent': UA, 'Referer': origin + '/new-stream-embed/'}, timeout=TIMEOUT).text
             m = re.search(r'(?:var|let|const)\s+API\s*=\s*["\']([^"\']+)["\']', page)
             if not m:
-                log(f'kingdome: no API host in embed | {v3_url}', xbmc.LOGERROR)
+                log(f'kingdome: no stream (dovomin + v3 both failed) | {url}', xbmc.LOGERROR)
                 return None
             playlist = m.group(1).rstrip('/') + '/' + quote_plus(ch)
-            headers  = {'User-Agent': UA, 'Referer': origin + '/', 'Origin': origin}
             return _publish_live_manifest(playlist, headers, 'kingdome')
         except Exception as e:
             _log_error('kingdome', url, e)

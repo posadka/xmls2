@@ -570,10 +570,8 @@ class streamer:
             for status_cls, href, title, block in cards:
                 title = html.unescape(title).strip()
                 href  = html.unescape(href).strip()
-                if href.startswith('http'):
-                    event_url = href
-                else:
-                    event_url = 'https://foxje.st/event/' + href.rsplit('/', 1)[-1]
+                slug = href.rstrip('/').rsplit('/', 1)[-1]
+                event_url = 'https://ftrnd.st/event/' + slug
                 if any(x in status_cls for x in ('tf-evlive', 'is-live', 'tf-live')) or '>LIVE<' in block.upper():
                     label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{title}[/COLOR]'
                 else:
