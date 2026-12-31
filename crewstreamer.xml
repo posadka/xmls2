@@ -1025,7 +1025,7 @@ class streamer:
                 u = self.matchix(url)
             elif 'nexa.st' in url and not url.lstrip().startswith('['):
                 u = self.sportzone(json.dumps([{'label': 'Nexa', 'url': url}]))
-            elif '"sportsupa"' in url:
+            elif 'sportsupa' in url:
                 u = self.sportsupa(url)
             elif 'pitsport' in url:
                 u = self.pitsport(url)
@@ -3980,7 +3980,7 @@ class streamer:
                 if not nxt:
                     log(f'embedca: no content iframe | {cur}', xbmc.LOGERROR)
                     return None
-                if 'tiktokcdn-eu' in nxt or 'common-sign' in nxt:
+                if any(h in nxt for h in ('tiktokcdn-eu', 'common-sign', 'streamer.st', 'embedsports', 'embedindia', 'pooembed')):
                     return self.embedsports(nxt)
                 ref, cur = cur, nxt
             log(f'embedca: chain not resolved | {url}', xbmc.LOGERROR)
@@ -5253,6 +5253,9 @@ class streamer:
                 for st in (blk.get('streams') or []):
                     if isinstance(st, dict) and st.get('embedUrl'):
                         streams.append(st)
+            for i, ex in enumerate(data.get('ext') or []):
+                if isinstance(ex, str) and ex.startswith('http'):
+                    streams.append({'embedUrl': ex, 'language': f'Alt {i + 1}'})
             if not streams:
                 log('sportsupa: no streams', xbmc.LOGERROR)
                 return None
