@@ -1099,7 +1099,7 @@ class streamer:
                 u = self.crackstreams(url)
             elif 'crackstreams.st' in url:
                 u = self.crackstreamsst(url)
-            elif any(x in url for x in ['embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'embedsports.me', 'sportsframe.me', 'tiktokcdn-eu', 'streamer.st']):
+            elif any(x in url for x in ['embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'embedsports.me', 'sportsframe.me', 'tiktokcdn-eu', 'streamer.st', 'trengdft']):
                 u = self.embedsports(url)
             elif any(x in url for x in ['zkotaa', 'embedca.st']):
                 u = self.embedca(url)
@@ -1428,6 +1428,11 @@ class streamer:
                     if current is None and path and _up(html.unescape(href)).path.rstrip('/') == path:
                         current = len(sr_feeds) - 1
             if not sr_feeds:
+                player = re.search(r'\bsrc="(https?://[^"]+/(?:tai|embed)/[^"]+)"', page_data)
+                if player:
+                    pu = html.unescape(player.group(1)).strip()
+                    if pu != url:
+                        return self.resolve(pu)
                 log(f'streameast_vg: no feeds found | {url}', xbmc.LOGERROR)
                 return None
             if current:
@@ -2774,7 +2779,7 @@ class streamer:
         try:
             if any(h in url for h in ('embedsports.me', 'sportsframe.me')):
                 return self._embedsports_vimpl(url)
-            if not any(h in url for h in ('embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu', 'streamer.st')):
+            if not any(h in url for h in ('embedsports.top', 'pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu', 'streamer.st', 'trengdft')):
                 page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
                 m = re.search(r'<iframe[^>]+src=["\']([^"\']*(?:embedsports\.top|pooembed)[^"\']+)', page_data, re.I)
                 if not m:
@@ -2802,7 +2807,7 @@ class streamer:
                 return bytes([tag]) + _varint(len(value)) + value
 
             segments = url.rstrip('/').split('/')
-            SINGLE_PATH_HOSTS = ('pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu', 'streamer.st')
+            SINGLE_PATH_HOSTS = ('pooembed', 'embedindia', 'taifood-blog', 'tiktokcdn-eu', 'streamer.st', 'trengdft')
             if any(h in host for h in SINGLE_PATH_HOSTS):
                 path    = '/'.join(segments[4:])
                 payload = _field(1, path.encode())
