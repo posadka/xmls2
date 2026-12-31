@@ -1428,9 +1428,16 @@ class streamer:
                     if current is None and path and _up(html.unescape(href)).path.rstrip('/') == path:
                         current = len(sr_feeds) - 1
             if not sr_feeds:
-                player = re.search(r'\bsrc="(https?://[^"]+/(?:tai|embed)/[^"]+)"', page_data)
+                mains = re.findall(r'href="([^"]+/main/\d+)"', page_data)
+                if mains:
+                    first = urljoin(url, html.unescape(mains[0]).strip())
+                    if first.rstrip('/') != url.rstrip('/'):
+                        return self.resolve(first)
+                player = (re.search(r'\bsrc="(https?://[^"]+/tai/[^"]+)"', page_data)
+                          or re.search(r'\bsrc="(https?://[^"]+/embed/[^"]+)"', page_data))
                 if player:
                     pu = html.unescape(player.group(1)).strip()
+                    pu = re.sub(r'https?://[^/]+/tai/', 'https://streamer.st/embed/', pu)
                     if pu != url:
                         return self.resolve(pu)
                 log(f'streameast_vg: no feeds found | {url}', xbmc.LOGERROR)
@@ -1664,7 +1671,8 @@ class streamer:
     @_guard
     def _volokit_cx(self, url, page_data):
         try:
-            cx = re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data)
+            cx = (re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data)
+                  or re.search(r'\bsrc="([^"]*/new-stream-embed/[^"]+)"', page_data))
             base_embed = html.unescape(cx.group(1)) if cx else ''
             servers = []
             for i, (sid, lbl) in enumerate(re.findall(r'changeStream\((\d+)\)[^>]*>\s*([^<]*?)\s*<', page_data)):
