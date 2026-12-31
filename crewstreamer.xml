@@ -1661,7 +1661,10 @@ class streamer:
         try:
             cx = re.search(r'id="cx-iframe"[^>]+src="([^"]+)"', page_data)
             base_embed = html.unescape(cx.group(1)) if cx else ''
-            servers = re.findall(r'changeStream\((\d+)\)[^>]*>\s*([^<]+?)\s*<', page_data)
+            servers = []
+            for i, (sid, lbl) in enumerate(re.findall(r'changeStream\((\d+)\)[^>]*>\s*([^<]*?)\s*<', page_data)):
+                lbl = re.sub(r'\[/?COLOR[^\]]*\]', '', html.unescape(lbl)).strip()
+                servers.append((sid, lbl or f'Server {i + 1}'))
             if not servers and base_embed:
                 mid = re.search(r'/new-stream-embed/(\d+)', base_embed)
                 servers = [(mid.group(1), 'Server1')] if mid else []
