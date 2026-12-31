@@ -678,7 +678,7 @@ class streamer:
         try:
             page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
             results = []
-            for m in re.finditer(r'<a href="([^"]+)"[^>]*class="btn btn-default btn-block">(.*?)</a>', page_data, re.S):
+            for m in re.finditer(r'<a href="([^"]+)"[^>]*class="[^"]*btn-block[^"]*">(.*?)</a>', page_data, re.S):
                 href  = html.unescape(m.group(1)).strip()
                 block = m.group(2)
                 hm = re.search(r'media-heading[^>]*>\s*([^<]+?)\s*</h4>', block)

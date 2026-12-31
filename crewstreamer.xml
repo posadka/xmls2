@@ -3123,8 +3123,13 @@ class streamer:
             headers   = {'User-Agent': UA, 'Referer': url}
             page_data = requests.get(url, headers=headers, timeout=TIMEOUT).text
 
+            if 'cx-iframe' in page_data or 'new-stream-embed' in page_data:
+                res = self._volokit_cx(url, page_data)
+                if res:
+                    return res
+
             servers = re.findall(
-                r'(?s)id="stream-btn-(\d+)"[^>]*>\s*([^<]+?)\s*</div>',
+                r'(?s)id="stream-btn-(\d+)"[^>]*>\s*([^<]+?)\s*<',
                 page_data
             )
             tmpl = re.search(
@@ -3144,7 +3149,9 @@ class streamer:
                 suffix     = tmpl.group(2) or ''
                 iframe_url = prefix + stream_id + suffix
             else:
-                m = re.search(r'(?s)<iframe[^>]+src="([^"]+)', page_data)
+                m = (re.search(r'id="cx-iframe"[^>]*\bsrc="([^"]+)"', page_data)
+                     or re.search(r'\bsrc="([^"]+/new-stream-embed/\d+[^"]*)"', page_data)
+                     or re.search(r'<iframe[^>]*\bsrc="([^"]+)"', page_data))
                 if not m:
                     log(f'buffstreams: no iframe found | {url}', xbmc.LOGERROR)
                     return None
