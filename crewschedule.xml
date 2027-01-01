@@ -1055,16 +1055,25 @@ class streamer:
     @_guard
     def crackstreams(self, url):
         try:
-            page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
+            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': _base_url(url) + '/'}, timeout=TIMEOUT).text
             base      = _base_url(url)
-            matches   = re.findall(
-                r'<a href="([^"]+)"[^>]+title="Watch ([^"]+?) Live Stream',
-                page_data
-            )
-            results = [
-                (urljoin(base, href), f'[COLOR orange]{html.unescape(title).strip()}[/COLOR]')
-                for href, title in matches
-            ]
+            results = []
+            seen    = set()
+            for href, title in re.findall(r'<a[^>]*href="([^"]*/watch/[^"]+)"[^>]*title="([^"]+)"', page_data):
+                full = urljoin(base, html.unescape(href).strip())
+                if full in seen:
+                    continue
+                seen.add(full)
+                t    = html.unescape(title).strip()
+                name = re.split(r'\s*[\u00b7|]\s*', t)[0].strip()
+                if not name:
+                    continue
+                live = bool(re.search(r'\blive\b', t, re.I)) and not re.search(r'upcoming', t, re.I)
+                if live:
+                    label = f'[COLOR red]LIVE[/COLOR] [COLOR orange]{name}[/COLOR]'
+                else:
+                    label = f'[COLOR orange]{name}[/COLOR]'
+                results.append((full, label))
             return results or None
         except Exception as e:
             _log_error('crackstreams', url, e)

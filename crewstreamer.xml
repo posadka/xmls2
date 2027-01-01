@@ -3373,29 +3373,41 @@ class streamer:
     def crackstreams(self, url):
         try:
             base = _base_url(url)
-            page_data = requests.get(url, headers={'User-Agent': UA}, timeout=TIMEOUT).text
-            chans = []
+            page_data = requests.get(url, headers={'User-Agent': UA, 'Referer': base + '/'}, timeout=TIMEOUT).text
+            explicit = []
             for c in re.findall(r'["\'](/?embed/[\w-]+/ch\d+\.php)["\']', page_data):
                 c = '/' + c.lstrip('/')
-                if c not in chans:
-                    chans.append(c)
-            if not chans:
-                log(f'crackstreams: no channel embeds | {url}', xbmc.LOGERROR)
-                return None
-            if len(chans) == 1:
-                choice = 0
+                if c not in explicit:
+                    explicit.append(c)
+            if explicit:
+                if len(explicit) == 1:
+                    chans = explicit
+                else:
+                    labels = [(re.search(r'(ch\d+)', c)[1] if re.search(r'(ch\d+)', c) else 'Channel') for c in explicit]
+                    ch = _select('Choose Channel', labels)
+                    if ch == -1:
+                        return None
+                    chans = [explicit[ch]] + [c for i, c in enumerate(explicit) if i != ch]
             else:
-                labels = [(re.search(r'(ch\d+)', c)[1] if re.search(r'(ch\d+)', c) else 'Channel') for c in chans]
-                choice = _select('Choose Channel', labels)
-            if choice == -1:
-                return None
-            embed_url  = base + chans[choice]
-            embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
-            iframe = self._get_iframe_src(embed_html)
-            if not iframe:
-                log(f'crackstreams: no iframe in embed | {embed_url}', xbmc.LOGERROR)
-                return None
-            return self.resolve(iframe)
+                sm = re.search(r'"sport"\s*:\s*"([^"]+)"', page_data)
+                if not sm:
+                    log(f'crackstreams: no sport/embed | {url}', xbmc.LOGERROR)
+                    return None
+                sport = re.sub(r'[^a-z0-9]', '', sm.group(1).lower())
+                chans = [f'/embed/{sport}/ch{n}.php' for n in range(1, 6)]
+            for c in chans:
+                embed_url = base + c
+                try:
+                    embed_html = requests.get(embed_url, headers={'User-Agent': UA, 'Referer': url}, timeout=TIMEOUT).text
+                except Exception:
+                    continue
+                iframe = self._get_iframe_src(embed_html)
+                if iframe:
+                    res = self.resolve(iframe)
+                    if res:
+                        return res
+            log(f'crackstreams: no playable embed | {url}', xbmc.LOGERROR)
+            return None
         except Exception as e:
             _log_error('crackstreams', url, e)
             return None
